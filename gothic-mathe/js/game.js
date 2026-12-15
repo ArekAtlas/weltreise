@@ -90,7 +90,7 @@
     const [sp, line] = rk.line;
     modal(`<div class="rays"></div>
       <div class="rankup-inner">
-        <div class="rankup-sigil">${A.sigil('hero', 120, 'big')}</div>
+        <div class="rankup-sigil">${A.hero({ weapon: S.equipped.weapon }, 120, idx)}</div>
         <div class="eyebrow">Rangaufstieg</div>
         <h2 class="rank-title">${esc(rk.name)}</h2>
         <div class="dialog-line">${A.sigil(SPEAKER_SIGIL[sp] || 'hero', 56)}<div><b>${esc(sp)}</b><p>${esc(line)}</p></div></div>
@@ -142,7 +142,7 @@
     opts = opts || {};
     let k = 0;
     const n = show(`<div class="dialog-screen">
-      <div class="scene-banner tall">${A.scene(ch.scene)}<div class="scene-title"><span>${esc(ch.region)}</span>${esc(ch.title)}</div></div>
+      <div class="scene-banner tall">${A.scene(ch.scene)}<div class="scene-hero">${A.hero(S.equipped, 110, E.rankIndex(S))}</div><div class="scene-title"><span>${esc(ch.region)}</span>${esc(ch.title)}</div></div>
       <div class="dialog-box panel-dark">
         <div class="dialog-portrait"></div>
         <div class="dialog-text"><div class="speaker"></div><p class="words"></p></div>
@@ -150,7 +150,7 @@
       </div></div>`, opts.nav || null);
     const render = () => {
       const [sp, txt] = lines[k];
-      $('.dialog-portrait', n).innerHTML = A.sigil(SPEAKER_SIGIL[sp] || 'hero', 104) + `<div class="nameplate">${esc(sp === 'Du' ? 'Du' : sp)}</div>`;
+      $('.dialog-portrait', n).innerHTML = (sp === 'Du' ? `<div class="portrait-hero">${A.hero(S.equipped, 96, E.rankIndex(S))}</div>` : A.sigil(SPEAKER_SIGIL[sp] || 'hero', 104)) + `<div class="nameplate">${esc(sp)}</div>`;
       $('.speaker', n).textContent = sp === 'Du' ? 'Du' : sp;
       const w = $('.words', n); w.textContent = txt; w.classList.remove('fade'); void w.offsetWidth; w.classList.add('fade');
       $('#d-next', n).textContent = k === lines.length - 1 ? (opts.lastLabel || 'Los geht\'s') : 'Weiter';
@@ -181,7 +181,7 @@
     const pips = ch.plan.map((_, k) => `<span class="pip ${k < st.slot ? 'done' : (k === st.slot ? 'now' : '')}"></span>`).join('');
     const bossHp = ch.boss ? ch.bossHp - st.slot * ch.bossHit : 0;
     const n = show(`<div class="chapter-screen ${ch.boss ? 'boss-mode' : ''}">
-      <div class="scene-banner">${A.scene(ch.scene)}<div class="scene-title"><span>Kapitel ${i + 1} · ${esc(ch.topic)}</span>${esc(ch.title)}</div></div>
+      <div class="scene-banner">${A.scene(ch.scene)}<div class="scene-hero">${A.hero(S.equipped, 74, E.rankIndex(S))}</div><div class="scene-title"><span>Kapitel ${i + 1} · ${esc(ch.topic)}</span>${esc(ch.title)}</div></div>
       ${ch.boss ? bossPanel(bossHp, ch.bossHp) : ''}
       <div class="progress-row"><div class="pips">${pips}</div><div class="count">${ch.boss ? `Treffer ${st.slot} von ${N}` : `Aufgabe ${st.slot + 1} von ${N}`}</div></div>
       <div id="task-host"></div>
@@ -205,7 +205,7 @@
 
   function bossPanel(hp, max) {
     return `<div class="boss-panel panel-dark">
-      <div class="fighter hero-side">${A.sigil('hero', 84)}<div class="fname">Du</div><div class="shield-fx"></div></div>
+      <div class="fighter hero-side">${A.hero(S.equipped, 64, E.rankIndex(S))}<div class="fname">Du</div><div class="shield-fx"></div></div>
       <div class="boss-center"><div class="boss-name">Raven</div>
         <div class="hpbar"><div class="hpfill" style="width:${hp / max * 100}%"></div><span class="hptext">${hp} / ${max} Lebenspunkte</span></div>
         <div class="boss-note">Jede richtige Rechnung trifft Raven mit 100 Schaden. Falsche Antworten prallen an deinem Runenschild ab.</div>
@@ -246,7 +246,7 @@
       <div class="rays soft"></div>
       <div class="eyebrow">${ch.boss ? 'Sieg!' : 'Quest erfüllt'}</div>
       <h2>${esc(ch.title)}</h2>
-      ${ch.boss ? `<div class="victory-hero">${A.hero(S.equipped, 170)}</div>` : ''}
+      ${ch.boss ? `<div class="victory-hero">${A.hero(S.equipped, 170, E.rankIndex(S))}</div>` : ''}
       <ul class="reward-list">${items.join('')}</ul>
       <div class="row center">${ch.boss ? '<button class="btn gold" id="b-cert">Abschlussurkunde ansehen</button>' : ''}<button class="btn ${ch.boss ? 'ghost' : 'gold'}" id="b-map">Zur Karte</button></div>
     </div>`, 'map');
@@ -574,7 +574,7 @@
     const n = show(`<div class="panel parchment char-panel">
       <div class="panel-head"><h2>Charakter</h2></div>
       <div class="char-grid">
-        <div class="char-figure">${A.hero(S.equipped, 220)}</div>
+        <div class="char-figure">${A.hero(S.equipped, 220, E.rankIndex(S))}</div>
         <div class="char-stats">
           <div class="stat-row"><span>Rang</span><b>${esc(rp.rank.name)}</b></div>
           <div class="stat-row"><span>Erfahrung</span><b>${S.xp} XP</b></div>

@@ -20,89 +20,140 @@
   }
   function wrap(inner, cls) { return `<svg class="${cls || 'scene'}" viewBox="0 0 1200 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${inner}</svg>`; }
 
+  /* ---------- Landschaften im Pixel-Stil, hell und freundlich ---------- */
+  const q = (v, s) => Math.round(v / s) * s;
+  function stepRidge(seed, baseY, amp, step, fill) {
+    const r = seeded(seed); let d = `M0 360 L0 ${q(baseY, 8)}`; let y = q(baseY, 8);
+    for (let x = 0; x <= 1200; x += step) { const ny = q(baseY - r() * amp, 8); d += ` L${x} ${y} L${x} ${ny}`; y = ny; }
+    return `<path d="${d} L1200 ${y} L1200 360 Z" fill="${fill}" shape-rendering="crispEdges"/>`;
+  }
+  function peaks(seed, baseY, amp, n, fill, snow) {
+    const r = seeded(seed); let s = '';
+    for (let i = 0; i < n; i++) {
+      const cx = q(r() * 1200, 8), h = q(amp * (.5 + r() * .5), 8), w = q(h * (1.1 + r() * .6), 8);
+      let d = `M${cx - w} ${baseY}`;
+      for (let k = 0; k <= 10; k++) { const x = q(cx - w + k * w / 10, 8), y = q(baseY - h * (k / 10), 8); d += ` L${x} ${y}`; }
+      for (let k = 10; k >= 0; k--) { const x = q(cx + w - k * w / 10, 8), y = q(baseY - h * (k / 10), 8); d += ` L${x} ${y}`; }
+      s += `<path d="${d}Z" fill="${fill}" shape-rendering="crispEdges"/>`;
+      if (snow) s += `<path d="M${q(cx - w * .22, 8)} ${q(baseY - h * .78, 8)} L${cx} ${q(baseY - h, 8)} L${q(cx + w * .22, 8)} ${q(baseY - h * .78, 8)} L${q(cx + w * .1, 8)} ${q(baseY - h * .72, 8)} L${q(cx - w * .08, 8)} ${q(baseY - h * .8, 8)}Z" fill="${snow}" shape-rendering="crispEdges"/>`;
+    }
+    return s;
+  }
+  function clouds(seed, n, color, maxY) {
+    const r = seeded(seed); let s = '';
+    for (let i = 0; i < n; i++) {
+      const x = q(r() * 1150, 8), y = q(20 + r() * maxY, 8), w = q(60 + r() * 90, 8);
+      s += `<g fill="${color}" shape-rendering="crispEdges" opacity=".9"><rect x="${x}" y="${y}" width="${w}" height="16"/><rect x="${x + 16}" y="${y - 8}" width="${w - 40}" height="8"/><rect x="${x + 32}" y="${y - 16}" width="${Math.max(16, w - 80)}" height="8"/></g>`;
+    }
+    return s;
+  }
+  function castle(x, y, s, fill, shade, win) {
+    const R = (a, b, w, h, c) => `<rect x="${x + a * s}" y="${y - b * s}" width="${w * s}" height="${h * s}" fill="${c || fill}"/>`;
+    const merlons = (a, b, w) => Array.from({ length: Math.floor(w / 2) }, (_, i) => R(a + i * 2, b + 1, 1, 1)).join('');
+    let o = '<g shape-rendering="crispEdges">';
+    o += R(0, 9, 30, 9) + merlons(0, 9, 30);                     // Mauer
+    o += R(4, 20, 7, 20) + merlons(4, 20, 7) + R(4, 20, 7, 1, shade); // Turm links
+    o += R(19, 24, 8, 24) + merlons(19, 24, 8);                   // Turm rechts
+    o += R(11, 15, 8, 15) + merlons(11, 15, 8);                   // Bergfried
+    o += R(13, 5, 4, 5, shade);                                   // Tor
+    o += R(6, 15, 2, 3, win) + R(22, 19, 2, 3, win) + R(14, 11, 2, 2, win);
+    o += R(23, 30, 1, 6, shade) + R(24, 30, 4, 3, '#c84a3a');     // Fahne
+    return o + '</g>';
+  }
+  function pines(seed, n, y0, y1, fill) {
+    const r = seeded(seed); let s = '<g shape-rendering="crispEdges">';
+    for (let i = 0; i < n; i++) {
+      const x = q(r() * 1200, 8), y = q(y0 + r() * (y1 - y0), 8), h = q(40 + r() * 40, 8);
+      for (let k = 0; k < 4; k++) { const w = 8 + k * 8; s += `<rect x="${x - w / 2}" y="${y - h + k * h / 4}" width="${w}" height="${h / 4}" fill="${fill}"/>`; }
+      s += `<rect x="${x - 4}" y="${y}" width="8" height="8" fill="#4a3220"/>`;
+    }
+    return s + '</g>';
+  }
+  function house(x, y, w, h, wall, roof) {
+    return `<g shape-rendering="crispEdges"><rect x="${x}" y="${y - h}" width="${w}" height="${h}" fill="${wall}"/>${Array.from({ length: 4 }, (_, k) => `<rect x="${x - 8 + k * 8}" y="${y - h - 8 - k * 8}" width="${w + 16 - k * 16}" height="8" fill="${roof}"/>`).join('')}<rect x="${x + w / 2 - 6}" y="${y - 20}" width="12" height="20" fill="#4a3018"/><rect x="${x + 8}" y="${y - h + 12}" width="10" height="10" fill="#ffd888"/></g>`;
+  }
+  function sun(x, y, r, c) { return `<g shape-rendering="crispEdges" fill="${c}"><rect x="${x - r}" y="${y - r / 2}" width="${2 * r}" height="${r}"/><rect x="${x - r / 2}" y="${y - r}" width="${r}" height="${2 * r}"/><rect x="${x - r * .8}" y="${y - r * .8}" width="${r * 1.6}" height="${r * 1.6}"/></g>`; }
+
   const SCENES = {
     tower() {
-      return wrap(sky('tower', '#120f24', '#4a3350') + stars(3, 90, 200) +
-        `<circle cx="210" cy="80" r="34" fill="#e8e0c8" opacity=".85"/><circle cx="222" cy="72" r="30" fill="#1a1530" opacity=".55"/>` +
-        ridge(11, 250, 90, 60, '#2a2238') + ridge(12, 290, 50, 40, '#1d1828') +
-        `<g fill="#0f0c16"><rect x="820" y="80" width="90" height="260"/><path d="M800 90 L865 0 L930 90 Z"/><rect x="805" y="80" width="120" height="16"/>
-         <rect x="790" y="300" width="160" height="60"/></g>
-         <g fill="#f0b44a"><rect x="852" y="130" width="14" height="24" rx="7"/><rect x="852" y="200" width="14" height="24" rx="7" opacity=".7"/></g>
-         <circle cx="860" cy="142" r="40" fill="url(#glow-tower)" opacity=".5"/>` +
-        ridge(13, 330, 25, 30, '#0c0a12') +
-        `<rect y="250" width="1200" height="110" fill="#6a5a80" opacity=".12"/>`);
+      return wrap(sky('tower', '#5a6aa8', '#e8a87a') + sun(980, 230, 40, '#ffe0a0') + clouds(3, 5, '#f4d8c8', 90) +
+        peaks(11, 280, 170, 6, '#7a82a8', '#e8ecf4') + castle(560, 250, 6, '#6a7090', '#545a78', '#ffe08a') +
+        stepRidge(12, 290, 50, 48, '#5a7a5a') + pines(13, 14, 300, 340, '#3a5a3a') +
+        `<g shape-rendering="crispEdges"><rect x="820" y="64" width="88" height="296" fill="#5a5470"/><rect x="808" y="56" width="112" height="16" fill="#4a4460"/>${[0, 1, 2, 3, 4, 5].map(i => `<rect x="${808 + i * 20}" y="40" width="12" height="16" fill="#4a4460"/>`).join('')}<rect x="852" y="110" width="24" height="32" fill="#c8a0ff"/><rect x="852" y="190" width="24" height="32" fill="#ffd888"/><rect x="848" y="300" width="32" height="60" fill="#2e2a3a"/></g>
+         <circle cx="864" cy="126" r="46" fill="#c8a0ff" opacity=".25"/>` + stepRidge(14, 345, 16, 40, '#3e5a3a'));
     },
     forge() {
-      return wrap(sky('forge', '#1c0f0c', '#8a3a1a') +
-        ridge(21, 240, 60, 70, '#3a1e16') +
-        `<g fill="#1a0e0a">` + Array.from({ length: 9 }, (_, i) => { const x = 40 + i * 120, h = 60 + (i * 37) % 50; return `<rect x="${x}" y="${300 - h}" width="90" height="${h + 60}"/><path d="M${x - 10} ${300 - h} L${x + 45} ${250 - h} L${x + 100} ${300 - h} Z"/>`; }).join('') + `</g>
-         <g fill="#120906"><rect x="560" y="170" width="220" height="190"/><path d="M540 175 L670 100 L800 175 Z"/><rect x="720" y="60" width="34" height="110"/></g>
-         <g fill="#5a4a44" opacity=".5"><circle cx="740" cy="45" r="16"/><circle cx="760" cy="25" r="20"/><circle cx="790" cy="8" r="24"/></g>
-         <rect x="610" y="260" width="70" height="100" fill="#ff8a2a"/><circle cx="645" cy="300" r="120" fill="url(#glow-forge)" opacity=".55"/>
-         <path d="M470 330 h70 v-14 h-18 c0-8 8-12 16-12 v-10 h-70 c0 16 12 22 20 22 v14 h-18 z" fill="#0c0604"/>` +
-        ridge(23, 345, 10, 40, '#0c0604'));
+      return wrap(sky('forge', '#6aa0d8', '#f0c890') + sun(200, 70, 32, '#fff0b0') + clouds(21, 4, '#ffffff', 70) +
+        peaks(22, 250, 120, 5, '#8aa0b8', '#ffffff') + castle(840, 200, 5, '#8a8a9a', '#6a6a7a', '#ffe08a') +
+        stepRidge(23, 260, 30, 64, '#7a9a5a') +
+        house(60, 330, 90, 70, '#c8b090', '#8a3a2a') + house(200, 320, 70, 60, '#d8c0a0', '#6a4a8a') + house(980, 330, 100, 80, '#c8b090', '#8a3a2a') +
+        `<g shape-rendering="crispEdges"><rect x="480" y="200" width="240" height="140" fill="#8a7058"/>${Array.from({ length: 4 }, (_, k) => `<rect x="${464 + k * 16}" y="${192 - k * 16}" width="${272 - k * 32}" height="16" fill="#5a3a2a"/>`).join('')}
+         <rect x="660" y="100" width="32" height="100" fill="#6a5a4a"/><rect x="540" y="260" width="80" height="80" fill="#ff9a3a"/><rect x="556" y="276" width="48" height="64" fill="#ffd060"/>
+         <rect x="664" y="72" width="24" height="24" fill="#c8c8c8" opacity=".7"/><rect x="680" y="40" width="32" height="32" fill="#d8d8d8" opacity=".55"/><rect x="704" y="8" width="40" height="32" fill="#e8e8e8" opacity=".4"/>
+         <rect x="400" y="310" width="64" height="12" fill="#3a3a44"/><rect x="416" y="322" width="32" height="18" fill="#3a3a44"/></g>
+         <circle cx="580" cy="300" r="110" fill="url(#glow-forge)" opacity=".35"/>` + `<rect y="340" width="1200" height="20" fill="#8a7a60" shape-rendering="crispEdges"/>`);
     },
     market() {
-      const stalls = ['#6a2a22', '#2a4a5a', '#5a4a1a', '#3a5a2a'];
-      return wrap(sky('market', '#2a1c14', '#c0804a') +
-        `<circle cx="980" cy="120" r="50" fill="#ffd08a" opacity=".55"/>` +
-        ridge(31, 230, 40, 80, '#4a2e1e') +
-        `<g fill="#25150e">` + Array.from({ length: 10 }, (_, i) => { const x = i * 125 - 20, h = 80 + (i * 53) % 70; return `<rect x="${x}" y="${290 - h}" width="110" height="${h + 70}"/><path d="M${x - 12} ${290 - h} L${x + 55} ${230 - h} L${x + 122} ${290 - h} Z"/><rect x="${x + 40}" y="${310 - h}" width="16" height="22" fill="#e0a050" opacity=".8"/>`; }).join('') + `</g>` +
-        stalls.map((c, i) => { const x = 130 + i * 260; return `<g><rect x="${x}" y="280" width="140" height="80" fill="#1a0f0a"/><path d="M${x - 15} 282 L${x + 155} 282 L${x + 140} 250 L${x} 250 Z" fill="${c}"/>${[0, 1, 2, 3].map(k => `<path d="M${x + k * 40} 250 l20 0 l5 32 l-25 0z" fill="#e8d6b0" opacity=".35"/>`).join('')}</g>`; }).join('') +
-        `<rect y="340" width="1200" height="20" fill="#150c08"/>`);
+      const st = ['#c84a3a', '#3a7ac8', '#d8a83a', '#4a9a4a'];
+      return wrap(sky('market', '#5aa0e8', '#cfe8f8') + sun(1060, 60, 30, '#fff4c0') + clouds(31, 6, '#ffffff', 80) +
+        castle(470, 170, 6, '#9a9aaa', '#7a7a8a', '#ffe08a') + stepRidge(32, 200, 20, 80, '#8aa86a') +
+        house(20, 300, 110, 90, '#e0d0b0', '#9a4a2a') + house(170, 290, 90, 80, '#d8c8a8', '#5a6a9a') + house(900, 300, 120, 100, '#e0d0b0', '#9a4a2a') + house(1060, 290, 100, 80, '#d0c0a0', '#6a8a4a') +
+        `<rect y="300" width="1200" height="60" fill="#b8a888" shape-rendering="crispEdges"/>` +
+        st.map((c, i) => { const x = 300 + i * 150; return `<g shape-rendering="crispEdges"><rect x="${x}" y="280" width="120" height="56" fill="#8a6a48"/>${[0, 1, 2, 3, 4, 5].map(k => `<rect x="${x - 8 + k * 24}" y="256" width="24" height="24" fill="${k % 2 ? '#f4ecd8' : c}"/>`).join('')}<rect x="${x + 10}" y="296" width="16" height="12" fill="#e05a3a"/><rect x="${x + 34}" y="296" width="16" height="12" fill="#e8c040"/><rect x="${x + 58}" y="296" width="16" height="12" fill="#6ab04a"/></g>`; }).join(''));
     },
     farm() {
-      return wrap(sky('farm', '#20281e', '#d0a85a') +
-        `<circle cx="300" cy="230" r="70" fill="#ffe0a0" opacity=".6"/>` +
-        ridge(41, 230, 40, 90, '#4a5232') +
-        Array.from({ length: 7 }, (_, i) => `<path d="M0 ${260 + i * 16} Q600 ${245 + i * 14} 1200 ${262 + i * 16} L1200 ${270 + i * 16} Q600 ${253 + i * 14} 0 ${268 + i * 16} Z" fill="${i % 2 ? '#7a6a2a' : '#5a5a26'}"/>`).join('') +
-        `<g fill="#1e1a10"><rect x="760" y="170" width="220" height="120"/><path d="M740 175 L870 100 L1000 175 Z"/><rect x="845" y="220" width="50" height="70" fill="#0e0c08"/>
-         <rect x="600" y="210" width="110" height="80"/><path d="M590 214 L655 170 L720 214 Z"/></g>
-         <g stroke="#2a2214" stroke-width="5">` + Array.from({ length: 16 }, (_, i) => `<line x1="${i * 40}" y1="300" x2="${i * 40}" y2="330"/>`).join('') + `<line x1="0" y1="308" x2="640" y2="308"/><line x1="0" y1="322" x2="640" y2="322"/></g>` +
-        ridge(42, 350, 8, 30, '#2a2a16'));
+      return wrap(sky('farm', '#6ab0e8', '#e0f0f8') + sun(220, 70, 34, '#fff4b0') + clouds(41, 6, '#ffffff', 80) +
+        peaks(42, 220, 110, 5, '#8aa8c0', '#ffffff') + castle(960, 190, 4, '#9a9aaa', '#7a7a8a', '#ffe08a') +
+        stepRidge(43, 230, 30, 72, '#8ab85a') +
+        Array.from({ length: 6 }, (_, i) => `<rect x="0" y="${248 + i * 18}" width="1200" height="18" fill="${['#c8b048', '#9ac05a', '#d8c060', '#8ab04a', '#c8a840', '#7aa040'][i]}" shape-rendering="crispEdges"/>`).join('') +
+        `<g shape-rendering="crispEdges"><rect x="640" y="190" width="200" height="110" fill="#a84a32"/>${Array.from({ length: 5 }, (_, k) => `<rect x="${624 + k * 16}" y="${182 - k * 16}" width="${232 - k * 32}" height="16" fill="#6a3a22"/>`).join('')}<rect x="712" y="232" width="56" height="68" fill="#4a2a18"/><rect x="720" y="240" width="8" height="52" fill="#e8d0a0"/><rect x="752" y="240" width="8" height="52" fill="#e8d0a0"/>
+         <rect x="880" y="236" width="48" height="64" fill="#d8b860"/><rect x="872" y="228" width="64" height="12" fill="#c8a848"/></g>` +
+        `<g shape-rendering="crispEdges" fill="#7a5a32">${Array.from({ length: 14 }, (_, i) => `<rect x="${i * 40}" y="312" width="8" height="32"/>`).join('')}<rect x="0" y="318" width="560" height="6"/><rect x="0" y="332" width="560" height="6"/></g>`);
     },
     coast() {
-      return wrap(sky('coast', '#0c1622', '#5a7a8a') + stars(5, 40, 120) +
-        `<circle cx="900" cy="90" r="30" fill="#f0ead0" opacity=".8"/>` +
-        `<rect y="230" width="1200" height="130" fill="#1a3442"/>` +
-        Array.from({ length: 6 }, (_, i) => `<path d="M0 ${245 + i * 18} q50 -6 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0" stroke="#5a8a9a" stroke-width="2" fill="none" opacity="${.5 - i * .06}"/>`).join('') +
-        `<g fill="#0a121a"><path d="M560 250 h220 l-30 30 h-170 z"/><rect x="660" y="120" width="6" height="130"/><path d="M666 125 L740 230 L666 230 Z" fill="#c8bca0" opacity=".85"/><path d="M660 135 L600 230 L660 230 Z" fill="#b0a488" opacity=".8"/><path d="M666 118 l30 8 l-30 8z" fill="#7a1a1a"/></g>
-         <path d="M0 360 L0 200 Q120 170 200 210 L300 240 L330 360 Z" fill="#0e1a14"/>
-         <g fill="#0b1510"><path d="M150 210 q-5 -60 10 -110 q3 60 -2 110z"/><path d="M160 105 q-50 -10 -80 15 q40 -8 80 -10z"/><path d="M160 105 q40 -25 85 -5 q-45 -5 -85 10z"/><path d="M160 105 q-20 -35 -60 -40 q35 15 58 45z"/></g>
-         <path d="M1200 360 L1200 190 Q1080 180 1020 240 L960 360 Z" fill="#0e1a14"/>`);
+      return wrap(sky('coast', '#4aa0e0', '#c8ecf8') + sun(900, 80, 36, '#fff8c8') + clouds(51, 5, '#ffffff', 80) +
+        `<rect y="224" width="1200" height="136" fill="#2a8ac0" shape-rendering="crispEdges"/>` +
+        Array.from({ length: 30 }, (_, i) => `<rect x="${(i * 97) % 1200}" y="${232 + (i * 37) % 100}" width="${24 + (i % 3) * 16}" height="4" fill="#8ad0f0" shape-rendering="crispEdges"/>`).join('') +
+        `<g shape-rendering="crispEdges"><rect x="540" y="248" width="240" height="24" fill="#6a4026"/><rect x="560" y="272" width="200" height="16" fill="#5a3420"/><rect x="656" y="120" width="8" height="128" fill="#4a2a18"/>
+         <rect x="664" y="128" width="72" height="104" fill="#f4ecd8"/><rect x="592" y="144" width="64" height="88" fill="#e8dcc0"/><rect x="664" y="112" width="40" height="16" fill="#c83a2a"/></g>
+         <path d="M0 360 L0 232 L64 232 L64 248 L160 248 L160 264 L280 264 L280 296 L360 296 L360 360Z" fill="#e8d098" shape-rendering="crispEdges"/>
+         <g shape-rendering="crispEdges"><rect x="144" y="136" width="12" height="112" fill="#8a5a30"/>${[[-56, 0], [-40, -8], [16, -8], [32, 0], [-24, -16], [0, -16]].map(([dx, dy]) => `<rect x="${150 + dx}" y="${132 + dy}" width="${dx < 0 ? -dx : 40}" height="12" fill="#3a9a3a"/>`).join('')}<rect x="120" y="120" width="64" height="16" fill="#2a8a2a"/></g>
+         <path d="M1200 360 L1200 180 L1104 180 L1104 216 L1024 216 L1024 264 L960 264 L960 360Z" fill="#8a9a6a" shape-rendering="crispEdges"/>` +
+        castle(1080, 180, 3, '#8a8a9a', '#6a6a7a', '#ffe08a'));
     },
     canyon() {
-      return wrap(sky('canyon', '#22140e', '#a0683a') +
-        `<path d="M0 0 L0 360 L260 360 L230 260 L280 180 L210 90 L250 0 Z" fill="#3a2214"/><path d="M1200 0 L1200 360 L930 360 L970 250 L900 160 L980 70 L940 0 Z" fill="#3a2214"/>` +
-        ridge(61, 250, 40, 70, '#5a3a22') +
-        `<rect y="290" width="1200" height="70" fill="#2a1a10"/>` +
-        [380, 540, 720].map((x, i) => `<path d="M${x} 300 L${x + 60} ${220 + i * 6} L${x + 120} 300 Z" fill="${['#4a3a28', '#5a3020', '#3a3a2a'][i]}"/><path d="M${x + 55} 300 L${x + 60} 260 L${x + 65} 300 Z" fill="#140c06"/>`).join('') +
-        `<circle cx="640" cy="320" r="90" fill="url(#glow-canyon)" opacity=".5"/><path d="M625 330 q15 -40 15 -15 q5 -25 15 15 z" fill="#ff9a3a"/>` +
-        `<path d="M0 360 L0 280 L120 300 L180 360 Z M1200 360 L1200 290 L1060 310 L1010 360Z" fill="#1a0e08"/>`);
+      return wrap(sky('canyon', '#6aa8d8', '#f8d8a8') + sun(600, 60, 30, '#fff4c0') + clouds(61, 3, '#ffffff', 60) +
+        `<path d="M0 0 L0 360 L280 360 L280 272 L232 272 L232 184 L272 184 L272 96 L216 96 L216 0Z" fill="#c8784a" shape-rendering="crispEdges"/><path d="M0 40 L180 40 L180 360 L0 360Z" fill="#a8603a" shape-rendering="crispEdges"/>
+         <path d="M1200 0 L1200 360 L920 360 L920 256 L968 256 L968 160 L912 160 L912 72 L976 72 L976 0Z" fill="#c8784a" shape-rendering="crispEdges"/><path d="M1200 60 L1040 60 L1040 360 L1200 360Z" fill="#a8603a" shape-rendering="crispEdges"/>` +
+        peaks(62, 250, 90, 3, '#d8a070') + castle(520, 240, 3, '#9a8a7a', '#7a6a5a', '#ffe08a') +
+        `<rect y="288" width="1200" height="72" fill="#d8a870" shape-rendering="crispEdges"/>` +
+        [[360, '#8a6a4a'], [540, '#6a5a8a'], [720, '#8a4a3a']].map(([x, c]) => `<g shape-rendering="crispEdges">${Array.from({ length: 6 }, (_, k) => `<rect x="${x + 48 - k * 8 - 8}" y="${216 + k * 12}" width="${16 + k * 16}" height="12" fill="${c}"/>`).join('')}<rect x="${x + 40}" y="264" width="16" height="24" fill="#2a1a10"/></g>`).join('') +
+        `<g shape-rendering="crispEdges"><rect x="616" y="316" width="40" height="8" fill="#5a3a22"/><rect x="624" y="300" width="24" height="16" fill="#ff8a2a"/><rect x="632" y="288" width="8" height="12" fill="#ffd060"/></g>`);
     },
     valley() {
-      return wrap(sky('valley', '#141214', '#6a3a2a') +
-        `<g fill="#2a2024">` + (() => { const r = seeded(71); let d = 'M0 360 L0 200'; for (let x = 0; x <= 1200; x += 50) d += ` L${x} ${(220 - r() * 140).toFixed(0)} L${x + 25} ${(240 - r() * 60).toFixed(0)}`; return `<path d="${d} L1200 360Z"/>`; })() + `</g>` +
-        ridge(72, 290, 50, 50, '#1c1618') +
-        `<g fill="#0e0b0c"><path d="M720 270 L780 200 L900 200 L960 270 Z"/><rect x="760" y="150" width="30" height="60"/><rect x="880" y="140" width="34" height="70"/><path d="M790 150 l0-12 l8 0 l0 8 l8 0 l0-8 l8 0 l0 12z"/><rect x="800" y="170" width="70" height="40"/></g>
-         <path d="M360 90 q30 -20 60 -6 q20 -24 40 -4 q-16 4 -24 14 q-14 -6 -24 4 q-24 -10 -52 -8z" fill="#0e0a0a" opacity=".8"/>
-         <circle cx="840" cy="230" r="160" fill="#ff5a2a" opacity=".07"/>` +
-        ridge(73, 340, 20, 30, '#0c0a0a'));
+      return wrap(sky('valley', '#7a8aa8', '#e8c8a0') + clouds(71, 6, '#e8e4e8', 90) +
+        peaks(72, 270, 200, 7, '#6a6478', '#ffffff') +
+        `<g shape-rendering="crispEdges"><rect x="1000" y="88" width="48" height="16" fill="#9a9aa0" opacity=".7"/><rect x="1016" y="56" width="56" height="24" fill="#b8b8bc" opacity=".5"/></g>` +
+        stepRidge(73, 250, 30, 56, '#7a7a5a') +
+        `<path d="M440 280 L440 232 L520 232 L520 200 L760 200 L760 232 L840 232 L840 280Z" fill="#6a6a58" shape-rendering="crispEdges"/>` + castle(530, 200, 7, '#8a8690', '#6a6670', '#ffb060') +
+        pines(74, 12, 300, 340, '#4a6a3a') + `<rect y="340" width="1200" height="20" fill="#5a6a3a" shape-rendering="crispEdges"/>` +
+        `<g shape-rendering="crispEdges" fill="#4a3a4a"><rect x="300" y="80" width="40" height="8"/><rect x="276" y="72" width="24" height="8"/><rect x="340" y="72" width="24" height="8"/><rect x="316" y="88" width="8" height="8"/></g>`);
     },
     temple() {
-      return wrap(sky('temple', '#071416', '#2a5a5a') + stars(7, 70, 160) +
-        ridge(81, 240, 50, 80, '#10302e') +
-        `<g fill="#0a1a1a"><path d="M380 320 L820 320 L790 280 L410 280 Z"/><path d="M420 280 L780 280 L760 250 L440 250 Z"/><path d="M460 250 L740 250 L600 170 Z"/>` +
-        [480, 540, 660, 720].map(x => `<rect x="${x - 10}" y="250" width="20" height="70" fill="#0e2422"/>`).join('') + `</g>
-         <rect x="575" y="260" width="50" height="60" fill="#7af0d8" opacity=".85"/><circle cx="600" cy="285" r="150" fill="#5ae0c8" opacity=".12"/><circle cx="600" cy="285" r="70" fill="#8af0e0" opacity=".18"/>` +
-        (() => { const r = seeded(82); let s = ''; for (let i = 0; i < 26; i++) s += `<circle class="mote" cx="${(450 + r() * 300).toFixed(0)}" cy="${(160 + r() * 160).toFixed(0)}" r="${(r() * 2 + 1).toFixed(1)}" fill="#bff" opacity=".7"/>`; return s; })() +
-        `<path d="M0 360 L0 300 Q300 290 600 330 Q900 290 1200 300 L1200 360Z" fill="#061010"/>`);
+      return wrap(sky('temple', '#5ab0c8', '#d8f0e0') + sun(300, 70, 30, '#fffad0') + clouds(81, 4, '#ffffff', 70) +
+        peaks(82, 230, 120, 5, '#6a9a8a') + stepRidge(83, 240, 30, 56, '#4a8a4a') +
+        `<g shape-rendering="crispEdges">${[0, 1, 2, 3].map(k => `<rect x="${380 + k * 32}" y="${296 - k * 32}" width="${440 - k * 64}" height="32" fill="${k % 2 ? '#a8a088' : '#b8b098'}"/>`).join('')}
+         <rect x="536" y="136" width="128" height="40" fill="#a8a088"/><rect x="520" y="128" width="160" height="8" fill="#8a826a"/>
+         ${[548, 588, 628].map(x => `<rect x="${x}" y="176" width="16" height="24" fill="#8a826a"/>`).join('')}
+         <rect x="576" y="232" width="48" height="96" fill="#5af0d0"/><rect x="584" y="240" width="32" height="88" fill="#bffff0"/></g>
+         <circle cx="600" cy="280" r="130" fill="#7af0e0" opacity=".18"/>` +
+        (() => { const r = seeded(84); let s = ''; for (let i = 0; i < 22; i++) s += `<rect class="mote" x="${q(460 + r() * 280, 4)}" y="${q(150 + r() * 170, 4)}" width="4" height="4" fill="#e0fff8"/>`; return s; })() +
+        pines(85, 10, 320, 350, '#2a7a3a') + `<g shape-rendering="crispEdges">${Array.from({ length: 10 }, (_, i) => `<rect x="${i * 130 - 20}" y="${330 - (i % 3) * 8}" width="90" height="40" fill="#3a8a3a"/>`).join('')}</g>`);
     },
     title() {
-      return wrap(sky('title', '#0c0a10', '#3a2618') + stars(9, 120, 220) +
-        ridge(91, 260, 110, 60, '#24181a') + ridge(92, 300, 60, 40, '#180f10') +
-        `<g fill="#0a0708"><rect x="140" y="170" width="44" height="160"/><path d="M128 176 L162 110 L196 176 Z"/></g><rect x="156" y="200" width="10" height="16" rx="5" fill="#f0b44a"/>
-         <circle cx="1000" cy="110" r="46" fill="#e8d8b0" opacity=".75"/>` + ridge(93, 340, 25, 30, '#080506'));
+      return wrap(sky('title', '#4a6ab8', '#f8b888') + sun(940, 230, 50, '#fff0b0') + clouds(91, 7, '#f8dcd0', 120) +
+        peaks(92, 300, 200, 7, '#6a6a98', '#f4f0f8') + castle(380, 260, 9, '#5a5a7a', '#48486a', '#ffe08a') +
+        stepRidge(93, 300, 40, 48, '#4a6a4a') + pines(94, 18, 320, 352, '#2e4a32') + stepRidge(95, 350, 10, 40, '#263c2a'));
     }
   };
 
@@ -129,47 +180,99 @@
       <g style="color:${kind === 'raven' ? '#9a8ab8' : '#d8b468'}" transform="translate(12 12) scale(.76)">${SIGIL_PATHS[kind] || SIGIL_PATHS.hero}</g></svg>`;
   }
 
-  /* ---------- Held mit sichtbarer Ausrüstung ---------- */
-  const ARMOR = {
-    none: { body: '#6a5f50', trim: '#4a4236', extra: '<path d="M76 118 l6 10 l-4 8 M134 120 l-6 12" stroke="#3a342a" stroke-width="2" fill="none"/>' },
-    leder: { body: '#6a4426', trim: '#3a2414', extra: '<path d="M78 112 L132 168 M132 112 L78 168" stroke="#2a1a0e" stroke-width="5"/><circle cx="105" cy="140" r="5" fill="#c8a060"/>' },
-    piratenruestung: { body: '#2a2a3a', trim: '#7a1a1a', extra: '<path d="M74 160 L136 150 L136 162 L74 172 Z" fill="#8a1e1e"/><path d="M84 66 q21 -16 42 0 l0 6 l-42 0 z" fill="#7a1a1a"/><path d="M80 112 v56 M130 112 v56" stroke="#c8a060" stroke-width="2"/>' },
-    soeldnerruestung: { body: '#5a5e66', trim: '#2e3036', extra: '<path d="M60 108 q12 -14 26 -4 v18 h-26z M150 108 q-12 -14 -26 -4 v18 h26z" fill="#7a7e88" stroke="#2e3036" stroke-width="2"/><path d="M80 126 h50 M80 140 h50 M80 154 h50" stroke="#3a3c44" stroke-width="3"/>' },
-    drachenruestung: { body: '#5a2018', trim: '#c8963a', extra: '<path d="M56 106 q14 -18 32 -6 v22 h-32z M154 106 q-14 -18 -32 -6 v22 h32z" fill="#7a2a1e" stroke="#c8963a" stroke-width="2"/>' + Array.from({ length: 4 }, (_, r) => Array.from({ length: 4 }, (_, c) => `<path d="M${84 + c * 12 + (r % 2) * 6} ${124 + r * 11} q6 8 12 0" stroke="#c8963a" stroke-width="1.5" fill="none" opacity=".8"/>`).join('')).join('') + '<path d="M105 116 l6 10 l-6 6 l-6 -6z" fill="#e8c060"/>' }
-  };
-  const WEAPON = {
-    ast: '<path d="M160 100 q6 40 -2 110 l8 2 q8 -60 2 -112z" fill="#5a3e22" stroke="#3a2412" stroke-width="2"/><path d="M162 130 l10 -8" stroke="#5a3e22" stroke-width="4"/>',
-    rostschwert: '<rect x="158" y="70" width="9" height="120" fill="#9a8a78"/><circle cx="162" cy="100" r="3" fill="#a0521e"/><circle cx="164" cy="140" r="4" fill="#a0521e"/><circle cx="160" cy="165" r="2.5" fill="#a0521e"/><rect x="146" y="188" width="33" height="7" fill="#4a3a2a"/><rect x="158" y="195" width="9" height="22" fill="#3a2614"/>',
-    langschwert: '<path d="M158 50 h9 v140 h-9z" fill="#d8dce4"/><path d="M158 50 l4.5 -10 l4.5 10z" fill="#d8dce4"/><rect x="161.5" y="60" width="2" height="125" fill="#a8aeb8"/><rect x="140" y="188" width="45" height="7" rx="3" fill="#c8963a"/><rect x="158" y="195" width="9" height="24" fill="#3a2614"/><circle cx="162.5" cy="222" r="5" fill="#c8963a"/>',
-    erzschwert: '<path d="M156 46 h13 v144 h-13z" fill="#6aa8e8"/><path d="M156 46 l6.5 -12 l6.5 12z" fill="#6aa8e8"/><rect x="160" y="56" width="5" height="130" fill="#bfe4ff" opacity=".8"/><rect x="138" y="188" width="49" height="8" rx="3" fill="#3a3e4a"/><rect x="157" y="196" width="11" height="24" fill="#22242a"/><circle cx="162.5" cy="120" r="40" fill="#6ab8ff" opacity=".12"/>'
-  };
-  function hero(equipped, size) {
-    const a = ARMOR[equipped && equipped.armor] || ARMOR.none;
-    const w = WEAPON[equipped && equipped.weapon] || '';
-    const dj = equipped && equipped.armor === 'drachenruestung';
-    return `<svg class="hero" viewBox="0 0 210 320" width="${size || 210}" aria-label="Dein Held">
-      <ellipse cx="105" cy="308" rx="70" ry="9" fill="#000" opacity=".35"/>
-      <rect x="82" y="200" width="20" height="96" rx="6" fill="#3a3026"/><rect x="108" y="200" width="20" height="96" rx="6" fill="#3a3026"/>
-      <rect x="78" y="286" width="26" height="14" rx="4" fill="#221a12"/><rect x="106" y="286" width="26" height="14" rx="4" fill="#221a12"/>
-      <path d="M70 108 q35 -16 70 0 l6 100 h-82 z" fill="${a.body}" stroke="${a.trim}" stroke-width="3"/>
-      <rect x="66" y="196" width="78" height="10" fill="${a.trim}"/>
-      ${a.extra}
-      <path d="M68 112 q-14 30 -10 86 l12 0 q-2 -50 8 -78z" fill="${a.body}" stroke="${a.trim}" stroke-width="2"/>
-      <path d="M142 112 q14 30 10 86 l-12 0 q2 -50 -8 -78z" fill="${a.body}" stroke="${a.trim}" stroke-width="2"/>
-      <circle cx="64" cy="200" r="8" fill="#c89a72"/><circle cx="148" cy="200" r="8" fill="#c89a72"/>
-      <rect x="97" y="88" width="16" height="16" fill="#b88a64"/>
-      <ellipse cx="105" cy="72" rx="22" ry="25" fill="#c89a72"/>
-      <path d="M83 66 q2 -26 22 -26 q22 0 22 26 q-6 -12 -22 -14 q-16 2 -22 14z" fill="#2a1e14"/>
-      <path d="M86 78 q19 22 38 0 q-4 18 -19 20 q-15 -2 -19 -20z" fill="#3a2a1c" opacity=".85"/>
-      <circle cx="97" cy="72" r="2.2" fill="#1a120a"/><circle cx="113" cy="72" r="2.2" fill="#1a120a"/>
-      ${dj ? '<path d="M80 60 q25 -32 50 0 l-2 -10 q-23 -22 -46 0z" fill="#5a2018" stroke="#c8963a" stroke-width="2"/>' : ''}
-      ${w}
-    </svg>`;
+  /* ---------- Held im Pixel-Stil mit sichtbarer Rüstung ---------- */
+  // Aussehen je Rang, wenn keine Rüstung angelegt ist
+  const RANK_OUTFIT = ['rags', 'farmer', 'apprentice', 'bandit', 'pirate', 'merc', 'mercHeavy', 'dragon'];
+  const ITEM_OUTFIT = { leder: 'leather', piratenruestung: 'pirate', soeldnerruestung: 'mercHeavy', drachenruestung: 'dragon', paladinruestung: 'paladin', magierrobe: 'mage' };
+  const SKIN = '#e0a878', SKIN_D = '#c08458', HAIR = '#4a3020';
+  function heroRects(outfit, weapon) {
+    const R = []; const r = (x, y, w, h, c) => R.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`);
+    const O = {
+      rags: { body: '#8a7d68', dark: '#6a5e4c', sleeve: SKIN, pants: '#5e4e3a', boots: '#4a3a2a', belt: '#b89a62' },
+      farmer: { body: '#7a8a4a', dark: '#5a6a34', sleeve: '#7a8a4a', pants: '#6a5232', boots: '#4a3220', belt: '#4a3220' },
+      apprentice: { body: '#d0c0a0', dark: '#a89878', sleeve: '#d0c0a0', pants: '#4a3a2a', boots: '#3a2a1a', belt: '#5a3a22' },
+      bandit: { body: '#4e3e30', dark: '#382c22', sleeve: '#3e3226', pants: '#3a3028', boots: '#241a12', belt: '#6a4a2a' },
+      pirate: { body: '#2e3e6a', dark: '#1e2a4a', sleeve: '#2e3e6a', pants: '#4a3a2a', boots: '#1e1610', belt: '#b02e2e' },
+      leather: { body: '#8a5a30', dark: '#5a3418', sleeve: '#74482a', pants: '#4a3a2a', boots: '#2a1a10', belt: '#3a2210' },
+      merc: { body: '#6a5a48', dark: '#4a3e30', sleeve: '#5a4a3a', pants: '#4a4038', boots: '#2a2018', belt: '#3a2a1a', plate: '#9aa0aa' },
+      mercHeavy: { body: '#8a909c', dark: '#5a606c', sleeve: '#9aa0aa', pants: '#6a707a', boots: '#3a3e46', belt: '#4a2a1a', plate: '#b8bec8' },
+      dragon: { body: '#7a2a1e', dark: '#4a1610', sleeve: '#6a2418', pants: '#5a2018', boots: '#2a0e08', belt: '#d8a840', plate: '#8a3424', gold: '#e8b848', cape: '#5a1410' },
+      paladin: { body: '#c8ccd6', dark: '#8a909c', sleeve: '#b8bcc6', pants: '#a8acb6', boots: '#6a707a', belt: '#d8a840', plate: '#eef0f6', gold: '#e8c050', cape: '#2a4a9a' },
+      mage: { body: '#2a3a8a', dark: '#1a2660', sleeve: '#2a3a8a', pants: '#2a3a8a', boots: '#1a1a2a', belt: '#e0b848', gold: '#e8c050' }
+    }[outfit];
+    r(5, 32, 14, 1, 'rgba(0,0,0,.28)'); r(7, 33, 10, 1, 'rgba(0,0,0,.18)');
+    if (O.cape) { r(6, 12, 12, 19, O.cape); r(5, 28, 14, 3, O.cape); }
+    // Beine und Stiefel
+    if (outfit !== 'mage') {
+      r(8, 22, 3, 8, O.pants); r(13, 22, 3, 8, O.pants); r(10, 22, 1, 8, O.dark); r(15, 22, 1, 8, O.dark);
+      r(7, 29, 4, 3, O.boots); r(13, 29, 4, 3, O.boots);
+      if (outfit === 'rags') { r(8, 28, 3, 1, '#7a6a50'); r(13, 28, 3, 1, '#7a6a50'); }
+      if (O.gold) { r(8, 25, 3, 1, O.gold); r(13, 25, 3, 1, O.gold); }
+    }
+    // Arme
+    r(5, 12, 2, 8, O.sleeve); r(17, 12, 2, 8, O.sleeve);
+    if (outfit === 'mercHeavy') for (let y = 13; y < 20; y++) { r(5 + (y % 2), y, 1, 1, '#6a707a'); r(17 + (y % 2), y, 1, 1, '#6a707a'); }
+    r(5, 20, 2, 2, ['mercHeavy', 'dragon', 'paladin'].includes(outfit) ? O.dark : SKIN); r(17, 20, 2, 2, ['mercHeavy', 'dragon', 'paladin'].includes(outfit) ? O.dark : SKIN);
+    // Körper
+    if (outfit === 'mage') {
+      r(7, 12, 10, 10, O.body); r(6, 22, 12, 9, O.body); r(6, 30, 12, 1, O.dark); r(11, 12, 2, 19, O.gold); r(7, 20, 10, 1, O.belt);
+      r(4, 12, 3, 9, O.body); r(17, 12, 3, 9, O.body); r(4, 20, 3, 1, O.gold); r(17, 20, 3, 1, O.gold);
+      r(8, 31, 3, 1, O.boots); r(13, 31, 3, 1, O.boots);
+    } else {
+      r(7, 12, 10, 10, O.body); r(7, 12, 1, 10, O.dark); r(16, 12, 1, 10, O.dark); r(7, 20, 10, 1, O.belt);
+    }
+    // Details je Rüstung
+    switch (outfit) {
+      case 'rags': [7, 9, 11, 13, 15].forEach(x => r(x, 22, 1, 1, O.body)); r(9, 15, 1, 2, O.dark); r(14, 13, 1, 2, O.dark); break;
+      case 'farmer': r(8, 12, 2, 8, '#6a4a2a'); r(14, 12, 2, 8, '#6a4a2a'); break;
+      case 'apprentice': r(8, 14, 8, 10, '#7a5232'); r(8, 14, 8, 1, '#5a3a20'); r(11, 13, 2, 1, '#5a3a20'); break;
+      case 'bandit': for (let i = 0; i < 6; i++) r(8 + i, 13 + i, 1, 1, '#6a4a2a'); r(15, 19, 1, 3, '#b8b8c0'); break;
+      case 'pirate': r(11, 12, 2, 4, '#e8e0d0'); r(7, 19, 10, 2, O.belt); r(16, 20, 2, 3, O.belt); r(6, 20, 1, 6, O.body); r(17, 20, 1, 6, O.body); r(8, 13, 1, 1, '#d8b040'); r(15, 13, 1, 1, '#d8b040'); break;
+      case 'leather': for (let i = 0; i < 8; i++) { r(8 + i, 12 + i, 1, 1, O.dark); r(15 - i, 12 + i, 1, 1, O.dark); } r(11, 20, 2, 1, '#d8b040'); break;
+      case 'merc': r(8, 13, 8, 5, O.plate); r(8, 15, 8, 1, '#7a808a'); r(4, 11, 4, 3, O.plate); r(16, 11, 4, 3, O.plate); r(4, 13, 4, 1, '#7a808a'); r(16, 13, 4, 1, '#7a808a'); break;
+      case 'mercHeavy': r(8, 13, 8, 7, O.plate); r(8, 15, 8, 1, O.dark); r(8, 18, 8, 1, O.dark); r(3, 10, 5, 4, O.plate); r(16, 10, 5, 4, O.plate); r(3, 13, 5, 1, O.dark); r(16, 13, 5, 1, O.dark); r(11, 13, 2, 2, '#7a2a1a'); break;
+      case 'dragon':
+        r(8, 13, 8, 7, O.plate); for (let y = 14; y < 20; y += 2) for (let x = 8 + (y % 4 ? 1 : 0); x < 16; x += 2) r(x, y, 1, 1, '#a84a30');
+        r(7, 12, 10, 1, O.gold); r(11, 14, 2, 2, O.gold);
+        r(2, 9, 6, 4, O.plate); r(16, 9, 6, 4, O.plate); r(2, 12, 6, 1, O.gold); r(16, 12, 6, 1, O.gold); r(2, 8, 1, 1, O.gold); r(21, 8, 1, 1, O.gold); r(3, 7, 1, 1, O.gold); r(20, 7, 1, 1, O.gold);
+        break;
+      case 'paladin':
+        r(9, 12, 6, 12, '#f2eee2'); r(11, 15, 2, 4, O.gold); r(10, 16, 4, 2, O.gold); r(9, 23, 6, 1, O.gold);
+        r(3, 10, 5, 4, O.plate); r(16, 10, 5, 4, O.plate); r(3, 13, 5, 1, O.dark); r(16, 13, 5, 1, O.dark); r(4, 10, 2, 1, '#ffffff'); r(17, 10, 2, 1, '#ffffff');
+        break;
+    }
+    // Kopf
+    r(10, 10, 4, 2, SKIN);
+    r(9, 3, 6, 7, SKIN); r(9, 9, 6, 1, SKIN_D);
+    r(10, 6, 1, 1, '#2a1a10'); r(13, 6, 1, 1, '#2a1a10'); r(11, 8, 2, 1, '#9a5a3a');
+    if (outfit === 'mage') { r(8, 2, 8, 3, O.dark); r(8, 3, 1, 8, O.dark); r(15, 3, 1, 8, O.dark); r(9, 2, 6, 1, O.body); r(8, 10, 8, 2, O.dark); }
+    else if (outfit === 'farmer') { r(9, 2, 6, 2, HAIR); r(6, 3, 12, 1, '#d8b860'); r(9, 1, 6, 2, '#e0c070'); }
+    else if (outfit === 'pirate') { r(9, 2, 6, 2, '#b02e2e'); r(15, 3, 2, 1, '#b02e2e'); r(16, 4, 1, 2, '#b02e2e'); r(9, 4, 1, 2, HAIR); r(14, 4, 1, 2, HAIR); }
+    else if (outfit === 'paladin') { r(8, 1, 8, 4, O.plate); r(8, 4, 1, 5, O.plate); r(15, 4, 1, 5, O.plate); r(9, 1, 6, 1, '#ffffff'); r(11, 0, 2, 1, O.gold); }
+    else if (outfit === 'mercHeavy') { r(8, 1, 8, 4, O.body); r(8, 4, 1, 4, O.body); r(15, 4, 1, 4, O.body); r(11, 4, 2, 4, O.dark); }
+    else if (outfit === 'dragon') { r(9, 2, 6, 2, HAIR); r(8, 3, 1, 4, HAIR); r(15, 3, 1, 4, HAIR); r(9, 4, 6, 1, O.gold); r(11, 3, 2, 1, '#e8b848'); r(10, 9, 4, 1, '#6a4028'); }
+    else if (outfit === 'bandit') { r(9, 2, 6, 2, HAIR); r(8, 3, 1, 4, HAIR); r(15, 3, 1, 4, HAIR); r(9, 8, 6, 3, '#8a3a2a'); }
+    else { r(9, 2, 6, 2, HAIR); r(8, 3, 1, 4, HAIR); r(15, 3, 1, 4, HAIR); if (outfit === 'rags') r(10, 9, 4, 1, '#8a6a4a'); }
+    // Waffe in der rechten Hand
+    switch (weapon) {
+      case 'ast': r(18, 9, 1, 14, '#6a4626'); r(19, 12, 1, 1, '#6a4626'); r(17, 15, 1, 1, '#6a4626'); r(18, 8, 2, 1, '#7a5630'); break;
+      case 'rostschwert': r(18, 8, 1, 11, '#a8a090'); r(18, 11, 1, 1, '#b0581e'); r(18, 15, 1, 1, '#b0581e'); r(16, 19, 5, 1, '#5a4a3a'); r(18, 20, 1, 3, '#3a2614'); break;
+      case 'langschwert': r(18, 3, 1, 16, '#e4e8f0'); r(19, 5, 1, 13, '#a8b0bc'); r(18, 2, 1, 1, '#c8ccd4'); r(16, 19, 5, 1, '#d8a840'); r(18, 20, 1, 3, '#3a2614'); r(18, 23, 1, 1, '#d8a840'); break;
+      case 'erzschwert': R.push('<rect x="15" y="0" width="7" height="21" fill="#8ad0ff" opacity=".18"/>'); r(17, 2, 2, 17, '#5a9ae0'); r(18, 3, 1, 15, '#d4f0ff'); r(17, 1, 1, 1, '#5a9ae0'); r(15, 19, 6, 1, '#3a3e4a'); r(17, 20, 2, 3, '#22242a'); break;
+    }
+    if (!weapon && outfit === 'mage') { r(19, 4, 1, 20, '#6a4626'); r(18, 2, 3, 3, '#8ad0ff'); r(19, 3, 1, 1, '#ffffff'); }
+    return R.join('');
+  }
+  function hero(equipped, size, rank) {
+    const armor = equipped && equipped.armor;
+    const outfit = ITEM_OUTFIT[armor] || RANK_OUTFIT[rank || 0] || 'rags';
+    const weapon = equipped && equipped.weapon;
+    return `<svg class="hero pixel" viewBox="0 -1 24 35" width="${size || 210}" shape-rendering="crispEdges" aria-label="Dein Held">${heroRects(outfit, weapon)}</svg>`;
   }
 
   function itemIcon(id, size) {
     const s = size || 56;
-    const it = { ast: ['w', '#7a5530', '#5a3e22'], rostschwert: ['w', '#9a8a78', '#a0521e'], langschwert: ['w', '#d8dce4', '#c8963a'], erzschwert: ['w', '#6aa8e8', '#bfe4ff'], leder: ['a', '#6a4426', '#3a2414'], piratenruestung: ['a', '#2a2a3a', '#8a1e1e'], soeldnerruestung: ['a', '#6a6e78', '#2e3036'], drachenruestung: ['a', '#6a2018', '#c8963a'] }[id];
+    const it = { ast: ['w', '#7a5530', '#5a3e22'], rostschwert: ['w', '#9a8a78', '#a0521e'], langschwert: ['w', '#d8dce4', '#c8963a'], erzschwert: ['w', '#6aa8e8', '#bfe4ff'], leder: ['a', '#6a4426', '#3a2414'], magierrobe: ['a', '#2a3a8a', '#e0b848'], paladinruestung: ['a', '#c8ccd6', '#e8c050'], piratenruestung: ['a', '#2a2a3a', '#8a1e1e'], soeldnerruestung: ['a', '#6a6e78', '#2e3036'], drachenruestung: ['a', '#6a2018', '#c8963a'] }[id];
     if (!it) return '';
     const body = it[0] === 'w'
       ? (id === 'ast' ? `<path d="M20 52 q4 -20 10 -44 l5 1 q-4 24 -9 44z" fill="${it[1]}"/><path d="M28 30 l8 -6" stroke="${it[1]}" stroke-width="3"/>` : `<path d="M30 6 l4 6 v30 h-8 v-30z" fill="${it[1]}"/><rect x="18" y="42" width="24" height="5" rx="2" fill="${it[2]}"/><rect x="27" y="47" width="6" height="10" fill="#3a2614"/>`)

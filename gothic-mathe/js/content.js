@@ -28,10 +28,10 @@
       ],
       reward: { gold: 50 },
       plan: [
-        ['mult', R([2, 10])], ['mult', R([2, 10])], ['mult', R([5])], ['mult', R([5, 10])],
-        ['chest', R([2, 5, 10], { kinds: ['mult', 'mult', 'mult'] })],
-        ['mult', R([3])], ['mult', R([4])], ['mult', R([3, 4])], ['word', { level: 1, onlyMult: true }],
-        ['mult', R([6])], ['review', { topics: ['mult'], restrict: TAUGHT_1 }], ['mult', R(null)]
+        ['mult', R([3, 4])], ['mult', R([4, 6])], ['mult', R([3, 6])], ['mult', R([6, 7])],
+        ['chest', R([3, 4, 6, 7], { kinds: ['mult', 'mult', 'mult'] })],
+        ['mult', R([7, 8])], ['mult', R([8, 9])], ['mult', R([6, 9])], ['word', { level: 1, onlyMult: true }],
+        ['mult', R([7, 9])], ['review', { topics: ['mult'], restrict: TAUGHT_1 }], ['mult', R(null)]
       ]
     },
     {
@@ -50,8 +50,8 @@
       ],
       reward: { gold: 50, rune: 0 },
       plan: [
-        ['mult', R([6, 7])], ['mult', R([7, 8])], ['missingFactor', R([2, 5, 10])], ['mult', R([8, 9])],
-        ['missingFactor', R([3, 4])], ['chest', R([6, 7, 8, 9], { kinds: ['mult', 'missingFactor', 'mult'] })],
+        ['mult', R([6, 7])], ['mult', R([7, 8])], ['missingFactor', R([4, 6])], ['mult', R([8, 9])],
+        ['missingFactor', R([3, 7])], ['chest', R([6, 7, 8, 9], { kinds: ['mult', 'missingFactor', 'mult'] })],
         ['missingFactor', R([6, 7])], ['mult', R([9])], ['missingFactor', R([8, 9])], ['word', { level: 1, onlyMult: true }],
         ['review', { topics: ['mult', 'missing'], restrict: TAUGHT_2 }], ['missingFactor', R(null)]
       ]
@@ -72,7 +72,7 @@
       ],
       reward: { gold: 60, rune: 1 },
       plan: [
-        ['div', R([2, 5, 10])], ['div', R([2, 5, 10])], ['umkehr', R([3, 4])], ['div', R([3, 4])],
+        ['div', R([3, 4])], ['div', R([4, 6])], ['umkehr', R([3, 4])], ['div', R([6, 8])],
         ['div', R([6, 7])], ['umkehr', R([6, 7, 8])], ['chest', R([2, 3, 4, 5, 6, 7, 8, 9], { kinds: ['div', 'div', 'missingFactor'], topic: 'div' })],
         ['div', R([8, 9])], ['word', { level: 1 }], ['umkehr', R(null)], ['word', { level: 1 }],
         ['review', { topics: ['mult', 'div', 'missing'], restrict: TAUGHT_3 }]
@@ -216,8 +216,10 @@
     { id: 'leder', name: 'Lederrüstung', slot: 'armor', price: 70, power: 10, rank: 0, desc: 'Gehärtetes Leder mit Nieten.' },
     { id: 'langschwert', name: 'Edles Langschwert', slot: 'weapon', price: 140, power: 20, rank: 2, desc: 'Fein geschmiedet, gut ausbalanciert.' },
     { id: 'piratenruestung', name: 'Piratenrüstung', slot: 'armor', price: 180, power: 20, rank: 4, desc: 'Ein Mantel aus festem Stoff mit roter Schärpe.' },
+    { id: 'magierrobe', name: 'Magierrobe', slot: 'armor', price: 220, power: 25, rank: 3, desc: 'Eine weite blaue Robe mit goldenen Borten. Ohne Waffe trägst du einen Zauberstab.' },
     { id: 'erzschwert', name: 'Erzschwert', slot: 'weapon', price: 250, power: 35, rank: 5, desc: 'Aus magischem Erz. Die Klinge schimmert blau.' },
     { id: 'soeldnerruestung', name: 'Schwere Söldnerrüstung', slot: 'armor', price: 300, power: 35, rank: 5, desc: 'Stahlplatten über Kettenhemd.' },
+    { id: 'paladinruestung', name: 'Paladinrüstung', slot: 'armor', price: 380, power: 45, rank: 6, desc: 'Glänzender Stahl mit weißem Wappenrock und blauem Umhang.' },
     { id: 'drachenruestung', name: 'Schwere Drachenjägerrüstung', slot: 'armor', price: null, power: 60, rank: 7, desc: 'Nur wer Raven besiegt, darf sie tragen.', reward: true }
   ];
 

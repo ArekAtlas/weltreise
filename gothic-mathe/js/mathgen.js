@@ -140,12 +140,28 @@
     let cand = rows && rows.length ? rows.slice() : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
     if (minRow) cand = cand.filter(r => r >= minRow);
     if (!cand.length) cand = [minRow || 2];
-    const w = cand.map(r => (ctx && ctx.rowWeights && ctx.rowWeights[r]) || 1);
+    // leichte Reihen (1, 2, 10) seltener, wenn nicht ausdrücklich verlangt
+    const EASY = { 1: 0.1, 2: 0.5, 10: 0.35, 5: 0.8 };
+    const free = !(rows && rows.length);
+    const w = cand.map(r => ((ctx && ctx.rowWeights && ctx.rowWeights[r]) || 1) * (free && EASY[r] ? EASY[r] : 1));
     return weightedPick(cand, w);
   }
+  // Zweiter Faktor: Schwerpunkt auf 3, 4, 6, 7, 8, 9
+  const FACTOR_W = { 1: 0.05, 2: 0.45, 5: 0.7, 10: 0.25 };
   function pickFactor(min) {
     const f = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter(x => x >= (min || 1));
-    return weightedPick(f, f.map(x => x === 1 ? 0.3 : (x === 10 ? 0.6 : 1)));
+    return weightedPick(f, f.map(x => FACTOR_W[x] || 1.2));
+  }
+  // Keine Wiederholung derselben Malaufgabe (auch nicht als Tauschaufgabe) in kurzer Folge
+  const recentFacts = [];
+  function pickPair(rows, ctx, minRow, minF) {
+    let r, f;
+    for (let i = 0; i < 40; i++) {
+      r = pickRow(rows, ctx, minRow); f = pickFactor(minF);
+      const key = Math.min(r, f) + 'x' + Math.max(r, f);
+      if (recentFacts.indexOf(key) < 0 || i === 39) { recentFacts.push(key); if (recentFacts.length > 14) recentFacts.shift(); break; }
+    }
+    return [r, f];
   }
 
   /* ---------- Hilfetexte ---------- */
@@ -200,17 +216,17 @@
   }
 
   function genMult(p, ctx) {
-    const r = pickRow(p.rows, ctx), f = pickFactor(p.minFactor || 1);
+    const [r, f] = pickPair(p.rows, ctx, 0, p.minFactor || 2);
     const [a, b] = rand() < 0.5 ? [r, f] : [f, r];
     const h = multHelp(a, b);
     return eqTask('mult', p, 'mult', [{ left: [a, '*', b], right: [{ b: 0 }], hints: h }], [a * b], [], { rows: uniq([a, b]), prompt: p.prompt || 'Berechne.' });
   }
   function genDiv(p, ctx) {
-    const d = pickRow(p.rows, ctx, 2), q = pickFactor(p.minFactor || 1), c = d * q;
+    const [d, q] = pickPair(p.rows, ctx, 2, p.minFactor || 2), c = d * q;
     return eqTask('div', p, 'div', [{ left: [c, ':', d], right: [{ b: 0 }], hints: divHelp(c, d) }], [q], [], { rows: uniq([d, q]), prompt: p.prompt || 'Teile ohne Rest.' });
   }
   function genMissingFactor(p, ctx) {
-    const r = pickRow(p.rows, ctx, 2), f = pickFactor(2), c = r * f;
+    const [r, f] = pickPair(p.rows, ctx, 2, 2), c = r * f;
     const left = rand() < 0.5 ? [r, '*', { b: 0 }] : [{ b: 0 }, '*', r];
     const hints = {
       h1: `Gesucht ist die Zahl, die mit ${r} malgenommen ${c} ergibt. Das ist die Umkehraufgabe: ${c} : ${r}.`,
@@ -220,7 +236,7 @@
     return eqTask('missingFactor', p, 'missing', [{ left, right: [c], hints }], [f], [], { rows: uniq([r, f]), prompt: p.prompt || 'Welcher Faktor fehlt?' });
   }
   function genUmkehr(p, ctx) {
-    let a = pickRow(p.rows, ctx, 2), b = pickFactor(2);
+    let [a, b] = pickPair(p.rows, ctx, 2, 2);
     if (a === b) b = b === 10 ? 9 : b + 1;
     const c = a * b;
     const given = { left: [a, '*', b], right: [c], given: true };
@@ -257,8 +273,8 @@
   };
   function genTerm(kind, lvl, ctx) {
     if (kind === 'num') return { kind, tokens: [ri(lvl === 1 ? 2 : 5, lvl === 1 ? 60 : (lvl === 2 ? 120 : 300))] };
-    if (kind === 'mul') { const r = pickRow(null, ctx, 2), f = pickFactor(2); return { kind, tokens: rand() < 0.5 ? [r, '*', f] : [f, '*', r], rows: [r, f] }; }
-    const d = pickRow(null, ctx, 2), q = pickFactor(2); return { kind, tokens: [d * q, ':', d], rows: [d, q] };
+    if (kind === 'mul') { const [r, f] = pickPair(null, ctx, 2, 2); return { kind, tokens: rand() < 0.5 ? [r, '*', f] : [f, '*', r], rows: [r, f] }; }
+    const [d, q] = pickPair(null, ctx, 2, 2); return { kind, tokens: [d * q, ':', d], rows: [d, q] };
   }
   function genPvsExpr(lvl, ctx, opts) {
     opts = opts || {};
