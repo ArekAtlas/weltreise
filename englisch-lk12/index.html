@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!--
+  Built from the Übungsseiten-Vorlage (Fortbildung „Eigene Lernwelten bauen“).
+  All content lives in the CONFIG block below. Weltenreise · Landschaft: Gipfel (Klasse 12).
+-->
+<title>Summit Training · English</title>
+<style>
+:root{
+  --bg:#eef4f9;--card:#fff;--soft:#f5f9fc;--ink:#0f2537;--mut:#587086;--line:#dce7f0;--line2:#c3d4e2;
+  --acc:#1f63b0;--acc2:#174d8a;--accSoft:#e3eefa;--ok:#11815a;--okSoft:#e1f5ec;--bad:#c2410c;--badSoft:#fff0e6;
+  --gold:#b26b00;--goldSoft:#fff4dc;--fox:#ee7d2f;--r:18px;
+  --head:"Avenir Next","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#dfeaf4 0,var(--bg) 520px);color:var(--ink);font:16px/1.55 var(--sans)}
+button{font:inherit;cursor:pointer;color:inherit}
+h1,h2,h3{font-family:var(--head);font-weight:800;letter-spacing:-.015em;margin:0}
+a{color:var(--acc)}
+.wrap{width:min(1080px,calc(100% - 32px));margin:0 auto}
+
+/* App bar */
+.appbar{position:sticky;top:0;z-index:20;background:#f4f8fbe6;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.appbarIn{display:flex;align-items:center;gap:12px;min-height:64px}
+.home{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--card);border:1px solid var(--line);text-decoration:none;font-size:20px;flex:none}
+.brand{font:800 17px var(--head);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{display:block;font:600 12px var(--sans);color:var(--mut)}
+.hud{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.hudItem{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;white-space:nowrap}
+.hudItem b{font-weight:800}
+.lvlBar{width:60px;height:6px;border-radius:9px;background:var(--line);overflow:hidden}.lvlBar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),#5fb3ff);width:0;transition:width .5s}
+
+/* Hero: mountain scene */
+.hero{position:relative;margin-top:20px;border-radius:28px;overflow:hidden;min-height:400px;color:#fff;
+  background:linear-gradient(180deg,#1d4f8f 0%,#4b8fd1 45%,#a9d3f2 100%);box-shadow:0 20px 50px #0f25372a}
+.hero:before{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(100deg,#0b2a4dcc 0,#0b2a4d88 38%,#0b2a4d00 68%);pointer-events:none;-webkit-mask-image:linear-gradient(180deg,#000 72%,transparent 90%);mask-image:linear-gradient(180deg,#000 72%,transparent 90%)}
+.hero svg.scene{position:absolute;inset:auto 0 0 0;width:100%;height:78%;display:block}
+.heroText{position:relative;z-index:3;padding:40px 36px 0;max-width:640px}
+.eyebrow{display:inline-block;font-weight:800;font-size:12px;letter-spacing:.14em;text-transform:uppercase;background:#ffffff26;border:1px solid #ffffff55;border-radius:99px;padding:5px 12px}
+.hero h1{font-size:clamp(34px,5.4vw,58px);line-height:1.02;margin:14px 0 10px;text-shadow:0 2px 18px #0b2a4d55}
+.hero p{font-size:18px;margin:0;opacity:.95;text-shadow:0 1px 10px #0b2a4d55}
+.cloud{position:absolute;z-index:2;opacity:.85;animation:drift linear infinite}
+@keyframes drift{from{transform:translateX(-30vw)}to{transform:translateX(110vw)}}
+.flake{position:absolute;top:-10px;z-index:4;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.85;animation:snow linear infinite;pointer-events:none}
+@keyframes snow{to{transform:translate(var(--dx),430px)}}
+.guide{position:absolute;right:26px;bottom:20px;z-index:5;display:flex;align-items:flex-end;gap:8px}
+.guide svg{width:92px;height:92px;filter:drop-shadow(0 6px 10px #0f253744);animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-3deg)}}
+.bubble{background:#fff;color:var(--ink);font-weight:700;font-size:14px;border-radius:16px 16px 4px 16px;padding:10px 14px;max-width:220px;box-shadow:0 8px 20px #0f253733;margin-bottom:58px}
+@media (prefers-reduced-motion:reduce){.cloud,.flake,.guide svg{animation:none}.flake{display:none}}
+
+.section{margin-top:38px}
+.section h2{font-size:26px;margin-bottom:4px}
+.section>p{margin:0 0 16px;color:var(--mut)}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.level{position:relative;overflow:hidden;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:16px 18px;transition:.15s}
+.level:hover{transform:translateY(-2px);border-color:var(--line2)}
+.level.active{border-color:var(--acc);background:var(--accSoft);box-shadow:0 8px 22px #1f63b022}
+.level b{display:block;font:800 18px var(--head)}.level span{color:var(--mut);font-size:14px}
+.level .alt{position:absolute;right:12px;top:10px;font-size:11px;font-weight:800;color:var(--acc);letter-spacing:.06em}
+.missions{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.mission{display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;transition:.15s}
+.mission:hover{transform:translateY(-2px);border-color:var(--line2);box-shadow:0 10px 24px #0f25371a}
+.mIcon{font-size:26px;width:48px;height:48px;display:grid;place-items:center;background:linear-gradient(160deg,#eaf3fb,#d6e7f6);border-radius:14px}
+.mission b{display:block;font-size:16px}.mission small{color:var(--mut)}
+.ring{--p:0;width:42px;height:42px;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center}
+.ring:after{content:attr(data-t);width:34px;height:34px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:11px;font-weight:800}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line2);background:var(--card);font-weight:700}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}.btn.primary:hover{background:var(--acc2)}
+.btn.ghost{background:transparent}
+
+/* Game */
+.game{scroll-margin-top:80px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:26px;margin:28px 0;box-shadow:0 14px 36px #0f253714}
+.gameHead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px}
+.gameHead h2{font-size:28px}.gameHead .meta{color:var(--mut);font-size:14px}
+.dots{display:flex;gap:6px;margin:4px 0 18px}.dots i{flex:1;height:7px;border-radius:9px;background:var(--line)}
+.dots i.ok{background:var(--ok)}.dots i.bad{background:#f0a37a}.dots i.now{background:var(--acc)}
+.promptCard{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:28px 22px;text-align:center}
+.typeTag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);background:var(--accSoft);border-radius:99px;padding:3px 10px;margin-bottom:12px}
+.prompt{font-size:21px;line-height:1.55}
+.blank{width:190px;max-width:70vw;font:inherit;font-size:20px;text-align:center;border:none;border-bottom:3px solid var(--acc);background:transparent;padding:2px 6px;outline:none}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:18px}
+.choice{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-weight:600;text-align:left}
+.choice:hover{border-color:var(--line2)}.choice.sel{border-color:var(--acc);background:var(--accSoft)}
+.choice.right{border-color:var(--ok);background:var(--okSoft)}.choice.wrong{border-color:var(--bad);background:var(--badSoft)}
+.sortList{display:flex;flex-direction:column;gap:8px;max-width:520px;margin:16px auto 0}
+.sortItem{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 10px;text-align:left}
+.sortItem span{flex:1;font-weight:600}.sortItem button{border:1px solid var(--line);background:var(--soft);border-radius:8px;width:34px;height:30px}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.feedback{min-height:54px;margin-top:16px;border-radius:14px;padding:12px 16px;font-weight:600;display:none}
+.feedback.ok{display:block;background:var(--okSoft);color:var(--ok)}
+.feedback.bad{display:block;background:var(--badSoft);color:var(--bad)}
+.feedback.info{display:block;background:var(--goldSoft);color:var(--gold)}
+.feedback small{display:block;font-weight:500;color:var(--ink);margin-top:4px}
+.result{text-align:center;padding:10px 0}
+.stars{font-size:46px;letter-spacing:6px;margin:6px 0;color:#f2b400}
+.result h2{font-size:32px}.result p{color:var(--mut)}
+
+/* Badges, toast, confetti */
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.badge{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.badge .e{font-size:30px}.badge b{display:block;font-size:14px}.badge small{color:var(--mut);font-size:12px}
+.badge.locked{opacity:.35;filter:grayscale(1)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;border-radius:14px;padding:12px 18px;font-weight:700;box-shadow:0 10px 30px #0004;transition:transform .35s;z-index:50}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:60;pointer-events:none;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.6}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}.pop{animation:pop .4s}
+
+/* Cheat sheet */
+.cheat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px}
+.cheat h3{font-size:18px;margin:18px 0 6px;color:var(--acc2)}.cheat h3:first-child{margin-top:0}
+.cheat table{width:100%;border-collapse:collapse;font-size:15px}.cheat td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+.cheat td:first-child{font-weight:700;width:38%}
+footer{color:var(--mut);font-size:13px;text-align:center;padding:40px 0 30px}
+@media(max-width:720px){.levels{grid-template-columns:1fr}.hud .lbl{display:none}.hud{flex-wrap:nowrap;gap:5px}.hudItem{padding:5px 9px}.lvlBar{display:none}.brand{visibility:hidden}.hero:before{background:linear-gradient(180deg,#0b2a4dcc 0,#0b2a4d80 55%,#0b2a4d00 80%)}.game{padding:18px}.prompt{font-size:18px}.brand small{display:none}
+  .hero{min-height:460px}.heroText{padding:28px 22px 0}.bubble{display:none}.guide{right:14px;bottom:12px}.guide svg{width:70px;height:70px}}
+@media print{.appbar,.hero,.section:not(.printMe),.game,footer,.tools,.noPrint{display:none!important}body{background:#fff}.cheat{border:none;padding:0}}
+</style>
+</head>
+<body>
+
+<header class="appbar"><div class="wrap appbarIn">
+  <a class="home" href="../" title="Back to Weltenreise" aria-label="Back to Weltenreise">🗺️</a>
+  <div class="brand" id="brand">Practice<small></small></div>
+  <div class="hud">
+    <div class="hudItem" title="Your level">🎖️ <span class="lbl">Level</span> <b id="lvl">1</b><div class="lvlBar"><i id="lvlBar"></i></div></div>
+    <div class="hudItem" title="Experience points">⭐ <b id="xp">0</b><span class="lbl">XP</span></div>
+    <div class="hudItem" title="Correct answers in a row">🔥 <b id="streak">0</b></div>
+    <div class="hudItem" title="Badges">🏅 <b id="badgeCount">0</b></div>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <section class="hero" id="hero">
+    <svg class="cloud" style="top:40px;width:150px;animation-duration:70s" viewBox="0 0 150 50" aria-hidden="true"><path d="M20 45h110a18 18 0 0 0-6-35 26 26 0 0 0-48-4A20 20 0 0 0 20 45z" fill="#fff"/></svg>
+    <svg class="cloud" style="top:110px;width:100px;animation-duration:95s;animation-delay:-40s;opacity:.6" viewBox="0 0 150 50" aria-hidden="true"><path d="M20 45h110a18 18 0 0 0-6-35 26 26 0 0 0-48-4A20 20 0 0 0 20 45z" fill="#fff"/></svg>
+    <svg class="scene" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fa6cf"/><stop offset="1" stop-color="#5d86b3"/></linearGradient>
+        <linearGradient id="m2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f6c9e"/><stop offset="1" stop-color="#2c537f"/></linearGradient>
+        <linearGradient id="m3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f4269"/><stop offset="1" stop-color="#163452"/></linearGradient>
+        <radialGradient id="sun"><stop offset="0" stop-color="#fff7d6"/><stop offset=".5" stop-color="#ffe38a" stop-opacity=".9"/><stop offset="1" stop-color="#ffe38a" stop-opacity="0"/></radialGradient>
+      </defs>
+      <circle cx="980" cy="70" r="110" fill="url(#sun)"/>
+      <!-- far range -->
+      <path d="M0 260 L120 170 L210 220 L330 120 L430 200 L520 150 L640 230 L760 140 L880 210 L1000 130 L1110 200 L1200 160 V420 H0Z" fill="url(#m1)"/>
+      <path d="M330 120 L300 146 L318 142 L333 152 L350 140 L366 150 Z M760 140 L734 162 L752 158 L766 168 L780 156 Z M1000 130 L972 154 L990 150 L1004 160 L1020 148 Z" fill="#eef6ff" opacity=".9"/>
+      <!-- main summit -->
+      <path d="M150 420 L420 210 L520 250 L690 40 L860 230 L960 190 L1200 360 V420Z" fill="url(#m2)"/>
+      <path d="M690 40 L640 102 L664 96 L684 116 L700 98 L722 112 L742 92 Z" fill="#fff"/>
+      <path d="M690 40 L742 92 L860 230 L800 190 L760 140 Z" fill="#000" opacity=".12"/>
+      <!-- flag on the summit -->
+      <line x1="690" y1="40" x2="690" y2="4" stroke="#0f2537" stroke-width="3"/>
+      <path d="M690 4 L722 12 L690 20Z" fill="#ee7d2f"><animate attributeName="d" values="M690 4 L722 12 L690 20Z;M690 4 L720 15 L690 20Z;M690 4 L722 12 L690 20Z" dur="2s" repeatCount="indefinite"/></path>
+      <!-- trail -->
+      <path d="M270 420 C330 380 420 370 470 330 S560 280 600 220 S650 130 690 44" fill="none" stroke="#ffffff" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round" opacity=".75"/>
+      <!-- near hills with snow -->
+      <path d="M0 340 C140 300 260 330 380 360 S640 330 760 370 S1020 320 1200 350 V420 H0Z" fill="url(#m3)"/>
+      <path d="M0 380 C200 350 380 390 600 380 S980 360 1200 385 V420 H0Z" fill="#f4f9ff"/>
+      <!-- pines -->
+      <g fill="#123050">
+        <path d="M90 385 l14 -42 l14 42z"/><path d="M118 390 l10 -30 l10 30z"/>
+        <path d="M1050 380 l14 -44 l14 44z"/><path d="M1082 386 l10 -30 l10 30z"/><path d="M1020 388 l9 -26 l9 26z"/>
+      </g>
+    </svg>
+    <div class="heroText">
+      <span class="eyebrow" id="eyebrow"></span>
+      <h1 id="title"></h1>
+      <p id="intro"></p>
+    </div>
+    <div class="guide" aria-hidden="true">
+      <div class="bubble" id="bubble">Hi, I'm Frost! Pick a route and let's climb.</div>
+      <svg viewBox="0 0 120 110">
+        <polygon points="16,40 30,2 50,30" fill="#d9621f"/><polygon points="24,34 31,12 42,30" fill="#2a1a12" opacity=".55"/>
+        <polygon points="104,40 90,2 70,30" fill="#d9621f"/><polygon points="96,34 89,12 78,30" fill="#2a1a12" opacity=".55"/>
+        <polygon points="10,38 60,24 110,38 60,104" fill="#ee7d2f"/>
+        <polygon points="60,24 47,42 60,58 73,42" fill="#d9621f"/>
+        <polygon points="10,38 60,104 40,64" fill="#fff"/><polygon points="110,38 60,104 80,64" fill="#fff"/>
+        <polygon points="10,38 40,64 30,46" fill="#f6dccb"/><polygon points="110,38 80,64 90,46" fill="#f6dccb"/>
+        <circle cx="45" cy="52" r="4.5" fill="#14202e"/><circle cx="75" cy="52" r="4.5" fill="#14202e"/>
+        <circle cx="46.5" cy="50.5" r="1.4" fill="#fff"/><circle cx="76.5" cy="50.5" r="1.4" fill="#fff"/>
+        <circle cx="60" cy="99" r="5" fill="#14202e"/>
+        <path d="M14 82 Q60 104 106 82 L104 92 Q60 114 16 92Z" fill="#1f63b0"/><path d="M84 92 l8 16 l8 -3 l-6 -15z" fill="#1f63b0"/>
+      </svg>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>1 · Choose your route</h2>
+    <p>You can switch at any time. Harder routes earn more XP.</p>
+    <div class="levels" id="levels"></div>
+  </section>
+
+  <section class="section" id="missionSection">
+    <h2>2 · Choose a mission</h2>
+    <p>Each mission has <span id="roundLen">5</span> tasks. The ring shows how much of this route you have already climbed.</p>
+    <div class="missions" id="missions"></div>
+    <div class="tools">
+      <button class="btn" id="cheatBtn">📄 Open the cheat sheet</button>
+      <button class="btn ghost" id="resetBtn">↺ Reset progress</button>
+    </div>
+  </section>
+
+  <section class="game" id="game" hidden aria-live="polite"></section>
+
+  <section class="section">
+    <h2>Your summit badges</h2>
+    <p>Collect them all on your way to the top!</p>
+    <div class="badges" id="badges"></div>
+  </section>
+
+  <section class="section printMe" id="cheatSection" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
+      <h2 id="cheatTitle">Cheat sheet</h2>
+      <button class="btn noPrint" onclick="window.print()">🖨️ Print</button>
+    </div>
+    <div class="cheat" id="cheat"></div>
+  </section>
+</main>
+<footer id="footer"></footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   CONFIG – all content (task types: gap · choice · truefalse · sort)
+   ===================================================================== */
+const CONFIG = {
+  storageKey: "weltreise-englisch-lk12-grammar-vocab",
+  subject: "English LK · Year 12 · Design focus",
+  title: "Summit Training: Grammar & Vocabulary",
+  intro: "Climb from Base Camp to the summit: design vocabulary, image analysis, persuasion, the passive, conditionals and participle clauses. Your progress is saved on this device.",
+  teacher: "Weltenreise · Summit",
+  roundLength: 5,
+  levels: {
+    basis:    {name:"Base Camp",   text:"Secure the basics",          xp:10, icon:"🏕️", alt:"1,200 m"},
+    standard: {name:"The Ridge",   text:"Typical exam tasks",         xp:15, icon:"🧗", alt:"2,800 m"},
+    profi:    {name:"Summit Push", text:"Tricky – for the ambitious", xp:20, icon:"🏔️", alt:"4,400 m"}
+  },
+  missions: [
+    { id:"design", icon:"🎨", title:"Design Talk", sub:"Layout · type · colour",
+      basis:[
+        {type:"choice", q:"What do we call the overall arrangement of text and images on a page?", options:["layout","headline","caption"], a:0, hint:"It's how everything is laid out.", explain:"The layout is the arrangement of all elements on a page or screen."},
+        {type:"gap", q:"Empty space around and between elements is called white ___.", a:["space"], hint:"It's also called negative ___.", explain:"White space (or negative space) gives a design room to breathe."},
+        {type:"choice", q:"A set of letters, numbers and symbols that share one design is a …", options:["typeface","palette","grid"], a:0, hint:"Helvetica and Garamond are examples.", explain:"A typeface (often loosely called a font) is a family of characters with one design."},
+        {type:"truefalse", q:"The 'target audience' is the group of people a design is meant for.", a:true, hint:"Who is the design aimed at?", explain:"True – every design decision should fit its target audience."},
+        {type:"gap", q:"The limited set of colours a brand uses is its colour ___.", a:["palette","scheme"], hint:"Painters mix colours on a …", explain:"Colour palette or colour scheme – both are correct."},
+        {type:"choice", q:"Which term describes the spot that catches the viewer's eye first?", options:["focal point","background","margin"], a:0, hint:"The point where your focus lands.", explain:"The focal point is the visual centre of attention."}
+      ],
+      standard:[
+        {type:"choice", q:"Designers collect images, colours and textures on a ___ to explore a visual direction.", options:["mood board","storyboard","dashboard"], a:0, hint:"It captures a mood or feeling.", explain:"A mood board sets the look and feel before the actual design starts. (A storyboard plans scenes of a film.)"},
+        {type:"gap", q:"Clear visual ___ shows readers what to look at first, second and third.", a:["hierarchy"], hint:"It's about rank and order – starts with h.", explain:"Visual hierarchy uses size, colour and position to guide the eye."},
+        {type:"truefalse", q:"Serif typefaces have small strokes at the ends of the letters.", a:true, hint:"Think of Times New Roman vs. Arial.", explain:"True – serifs are those small 'feet'. Arial is a sans-serif typeface."},
+        {type:"choice", q:"The client's written description of what a project must achieve is the …", options:["brief","draft","sketch"], a:0, hint:"It's short and comes at the very beginning.", explain:"The (design) brief states goals, audience, budget and deadline."},
+        {type:"gap", q:"Strong ___ between dark text and a light background makes a poster easy to read.", a:["contrast"], hint:"The difference between light and dark.", explain:"High contrast improves legibility."},
+        {type:"sort", q:"Put the stages of a typical design process in order.", items:["brief","research","sketches","prototype","final design"], hint:"First understand the task, then explore.", explain:"Brief → research → sketches → prototype → final design."}
+      ],
+      profi:[
+        {type:"choice", q:"A logo that is 'scalable' …", options:["works at any size","uses many colours","changes every year"], a:0, hint:"Think of a tiny app icon vs. a huge billboard.", explain:"Scalable = it still works when shrunk or enlarged."},
+        {type:"choice", q:"Which term means the vertical space between lines of text?", options:["leading","kerning","bleed"], a:0, hint:"It comes from strips of metal in old printing presses.", explain:"Leading (pronounced 'ledding') = line spacing. Kerning = space between letter pairs. Bleed = print area beyond the trim."},
+        {type:"truefalse", q:"'Kerning' refers to the space between individual pairs of letters.", a:true, hint:"Compare it with leading.", explain:"True – e.g. adjusting the gap between 'A' and 'V'."},
+        {type:"gap", q:"A layout whose two halves mirror each other is ___.", a:["symmetrical","symmetric"], hint:"Adjective of 'symmetry'.", explain:"Symmetrical layouts feel calm and stable; asymmetrical ones feel dynamic."},
+        {type:"choice", q:"'The muted colours evoke a sense of nostalgia.' – 'evoke' means …", options:["call up a feeling or memory","hide something","measure something"], a:0, hint:"Related to 'voice' – to call.", explain:"To evoke = to bring a feeling or memory to mind."},
+        {type:"gap", q:"Text set in all capital letters is set in upper ___.", a:["case"], hint:"The opposite is lower ___.", explain:"Upper case = capitals, lower case = small letters."}
+      ]},
+    { id:"images", icon:"🖼️", title:"Analysing Images", sub:"Cartoons · ads · photos",
+      basis:[
+        {type:"choice", q:"The part of a picture nearest to the viewer is the …", options:["foreground","background","middle ground"], a:0, hint:"It's at the front.", explain:"Foreground = front, background = back."},
+        {type:"gap", q:"The line of text under a cartoon or photo is called the ___.", a:["caption"], hint:"Starts with c.", explain:"The caption often contains the cartoon's punchline."},
+        {type:"choice", q:"In a cartoon, the words a character says appear in a speech …", options:["bubble","box","frame"], a:0, hint:"It's round and floats.", explain:"Speech bubble (or speech balloon). Thoughts appear in a thought bubble."},
+        {type:"truefalse", q:"'In the top left-hand corner' is a correct way to describe position in an image.", a:true, hint:"Corner phrases need 'in'.", explain:"True – in the top/bottom left-/right-hand corner."},
+        {type:"gap", q:"The dove in the cartoon ___ peace.", a:["symbolises","symbolizes","represents","stands for"], hint:"A verb: sym…", explain:"symbolises / represents / stands for – all correct."},
+        {type:"choice", q:"Cartoonists often enlarge a politician's nose or ears. This technique is …", options:["exaggeration","understatement","punctuation"], a:0, hint:"Making things bigger than they are.", explain:"Exaggeration (caricature) is a key cartoon technique."}
+      ],
+      standard:[
+        {type:"choice", q:"The 'connotation' of a colour is …", options:["the feelings and ideas associated with it","its exact name","its price"], a:0, hint:"Red → love, danger …", explain:"Connotations are associations, e.g. green → nature, envy, 'go'."},
+        {type:"gap", q:"The cartoonist ___ the rich man with the starving child to highlight inequality.", a:["juxtaposes","contrasts"], hint:"Places side by side – starts with j.", explain:"To juxtapose = to place two things next to each other to show contrast."},
+        {type:"truefalse", q:"'The photo was taken from a bird's-eye view' means it was shot from below.", a:false, hint:"Where do birds fly?", explain:"Bird's-eye view = from above. A worm's-eye view is from below."},
+        {type:"choice", q:"Which sentence belongs to an analysis rather than a description?", options:["The dark colours suggest a threatening atmosphere.","There is a man on the left.","The cartoon has a caption."], a:0, hint:"Analysis explains the effect.", explain:"Analysis links a technique to its effect ('suggest', 'create', 'emphasise')."},
+        {type:"gap", q:"The empty street ___ a sense of loneliness. (= communicates)", a:["conveys","creates","evokes","suggests"], hint:"con…", explain:"convey / create / evoke a sense of … – useful analysis verbs."},
+        {type:"sort", q:"Put the steps of a cartoon analysis in the usual order.", items:["introduce (artist, source, date, topic)","describe what you see","analyse the techniques","interpret the message","evaluate / comment"], hint:"From what you see to what it means.", explain:"Introduction → description → analysis → interpretation → evaluation."}
+      ],
+      profi:[
+        {type:"choice", q:"A close-up shot is mainly used to …", options:["show emotions and details","show a whole landscape","hide the main character"], a:0, hint:"The camera gets very near.", explain:"Close-ups create intimacy and focus on facial expressions or details."},
+        {type:"gap", q:"An image that refers to a famous earlier work, e.g. the Mona Lisa, contains an ___ to it.", a:["allusion"], hint:"From 'allude to'.", explain:"An allusion is an indirect reference – very common in ads and cartoons."},
+        {type:"truefalse", q:"Irony in a cartoon means that what is shown or said is the opposite of what is meant.", a:true, hint:"Saying 'Lovely weather!' in a storm.", explain:"True – irony creates a gap between surface and real meaning."},
+        {type:"choice", q:"'The cartoon is a ___ comment on consumerism.' (= harshly critical)", options:["scathing","neutral","factual"], a:0, hint:"It hurts – almost like a burn.", explain:"Scathing = severely critical."},
+        {type:"gap", q:"Uncle Sam stands for the USA. A figure that represents a whole country is a national ___.", a:["personification"], hint:"A thing shown as a person.", explain:"National personifications: Uncle Sam (USA), John Bull (England), Marianne (France)."},
+        {type:"choice", q:"Which is the best way to begin an interpretation?", options:["The cartoonist seems to criticise …","I can see …","The picture is nice because …"], a:0, hint:"Interpret the intention.", explain:"Interpretation focuses on the artist's message: seems to criticise / mock / warn against …"}
+      ]},
+    { id:"persuasion", icon:"📣", title:"Language of Persuasion", sub:"Ads · slogans · speeches",
+      basis:[
+        {type:"choice", q:"'Buy now, save big!' – the verb 'buy' is in the …", options:["imperative","past tense","passive"], a:0, hint:"It gives an order.", explain:"Imperatives speak directly to the reader and push them to act."},
+        {type:"gap", q:"A short, memorable phrase used by a brand is a ___.", a:["slogan","tagline","catchphrase"], hint:"'Just do it' is one.", explain:"Slogan / tagline – e.g. 'Just do it.'"},
+        {type:"choice", q:"'Don't you deserve the best?' is a …", options:["rhetorical question","statistic","testimonial"], a:0, hint:"No answer is expected.", explain:"A rhetorical question involves readers and suggests the answer is obvious."},
+        {type:"truefalse", q:"'Sensational savings at Sam's Store' contains alliteration.", a:true, hint:"Look at the first sounds.", explain:"True – repeated 's' sounds make it catchy."},
+        {type:"gap", q:"Words like 'heartbreaking' or 'unbelievable' are ___ language.", a:["emotive","emotional"], hint:"They stir emotions.", explain:"Emotive language appeals to the reader's feelings."},
+        {type:"choice", q:"A satisfied customer praising a product in an ad is a …", options:["testimonial","caption","logo"], a:0, hint:"From 'testify'.", explain:"Testimonials build trust through other people's experiences."}
+      ],
+      standard:[
+        {type:"choice", q:"'The best coffee in the universe' is an example of …", options:["hyperbole","understatement","alliteration"], a:0, hint:"Obvious exaggeration.", explain:"Hyperbole = deliberate exaggeration."},
+        {type:"gap", q:"'Join us today!' at the end of an ad is called a call to ___.", a:["action"], hint:"What should the reader do?", explain:"A call to action (CTA) tells the audience what to do next."},
+        {type:"truefalse", q:"'Repetition' means using different words for the same idea.", a:false, hint:"'Re-' = again.", explain:"Repetition = using the same word or phrase again for emphasis."},
+        {type:"choice", q:"'Our engine uses 30% less fuel than the market average.' appeals mainly to …", options:["logos (facts and logic)","pathos (emotions)","ethos (credibility of the speaker)"], a:0, hint:"Numbers and facts.", explain:"Logos = appeal to reason and evidence."},
+        {type:"gap", q:"A group of three, e.g. 'fast, fresh, friendly', is called a tricolon or the ___ of three.", a:["rule"], hint:"A 'law' of writing.", explain:"The rule of three makes ideas memorable and rhythmic."},
+        {type:"sort", q:"Put the AIDA model of advertising in order.", items:["Attention","Interest","Desire","Action"], hint:"The letters spell the name.", explain:"AIDA: Attention → Interest → Desire → Action."}
+      ],
+      profi:[
+        {type:"choice", q:"An ad showing a famous athlete using a product relies mainly on …", options:["ethos","logos","irony"], a:0, hint:"Trust in a person.", explain:"Ethos = credibility or authority of a person."},
+        {type:"gap", q:"Using 'we' and 'us' to make the audience feel part of a group: ___ pronouns.", a:["inclusive"], hint:"They include the reader.", explain:"Inclusive pronouns create a sense of community."},
+        {type:"choice", q:"'Some say it's just a phone. We say it's a revolution.' uses …", options:["antithesis (contrast)","onomatopoeia","a simile"], a:0, hint:"Two opposing ideas side by side.", explain:"Antithesis sets contrasting ideas against each other."},
+        {type:"truefalse", q:"A euphemism makes something unpleasant sound harsher.", a:false, hint:"'Pass away' instead of 'die'.", explain:"A euphemism makes something sound milder or more pleasant."},
+        {type:"gap", q:"Saying 'pre-owned' instead of 'used' is a ___.", a:["euphemism"], hint:"See the previous idea: a milder word.", explain:"Euphemisms are common in advertising and politics."},
+        {type:"choice", q:"Which sentence best analyses (not just names) a device?", options:["The rhetorical question involves readers and makes the answer seem obvious.","There is a rhetorical question in line 3.","The text uses many devices."], a:0, hint:"Device + effect.", explain:"Good analysis = name the device + quote/locate it + explain its effect."}
+      ]},
+    { id:"passive", icon:"🔁", title:"Passive & Causative", sub:"is done · has been done · have sth done",
+      basis:[
+        {type:"gap", q:"The poster ___ (design) by a young artist in 2019.", a:["was designed"], hint:"Past simple passive: was/were + past participle.", explain:"was designed – past simple passive."},
+        {type:"choice", q:"Which sentence is passive?", options:["The logo was changed last year.","The company changed the logo.","They are changing the logo."], a:0, hint:"Look for 'be' + past participle.", explain:"was + changed = passive."},
+        {type:"gap", q:"Our website ___ (update) every week.", a:["is updated"], hint:"Present simple passive.", explain:"is updated – something that happens regularly."},
+        {type:"truefalse", q:"'The colours were chosen carefully.' is a passive sentence.", a:true, hint:"were + chosen.", explain:"True – were + past participle."},
+        {type:"gap", q:"The new campaign ___ (launch) next month.", a:["will be launched","is going to be launched"], hint:"Future: will be + past participle.", explain:"will be launched – future passive."},
+        {type:"choice", q:"'Somebody has stolen the painting.' → passive:", options:["The painting has been stolen.","The painting was been stolen.","The painting has stolen."], a:0, hint:"Present perfect passive: has/have been + past participle.", explain:"has been stolen – present perfect passive."}
+      ],
+      standard:[
+        {type:"gap", q:"The gallery ___ (renovate) at the moment, so it's closed.", a:["is being renovated"], hint:"Progressive passive: is being + past participle.", explain:"is being renovated – happening right now."},
+        {type:"gap", q:"The prototype must ___ (test) before production.", a:["be tested"], hint:"Modal + be + past participle.", explain:"must be tested – modal passive."},
+        {type:"choice", q:"'They had finished the mural before the festival.' → passive:", options:["The mural had been finished before the festival.","The mural was been finished before the festival.","The mural had finished before the festival."], a:0, hint:"Past perfect passive: had been + past participle.", explain:"had been finished – past perfect passive."},
+        {type:"truefalse", q:"'The brochure will be printed tomorrow.' uses the will-future passive.", a:true, hint:"will + be + past participle.", explain:"True."},
+        {type:"gap", q:"I had my portfolio ___ (print) at a copy shop.", a:["printed"], hint:"have + object + past participle.", explain:"have something done = someone else does it for you (causative)."},
+        {type:"choice", q:"Which sentence means you paid someone else to do it?", options:["She had her logo redesigned.","She redesigned her logo.","She was redesigning her logo."], a:0, hint:"Causative 'have'.", explain:"had her logo redesigned → an agency or designer did it."}
+      ],
+      profi:[
+        {type:"gap", q:"It ___ (say) that the artist never sold a single painting during his life.", a:["is said"], hint:"Impersonal passive: It + is + past participle + that …", explain:"It is said that … – typical of formal and analytical writing."},
+        {type:"gap", q:"The designer is believed ___ (work) on a secret project right now.", a:["to be working"], hint:"Right now → progressive infinitive.", explain:"is believed to be working – personal passive + progressive infinitive."},
+        {type:"choice", q:"'People think the photo was manipulated.' → personal passive:", options:["The photo is thought to have been manipulated.","The photo is thought to be manipulated yesterday.","It thinks the photo was manipulated."], a:0, hint:"Earlier action → perfect infinitive.", explain:"is thought + to have been manipulated (earlier + passive)."},
+        {type:"gap", q:"The billboard should have ___ (check) before it was put up.", a:["been checked"], hint:"should have + been + past participle.", explain:"should have been checked – criticism of a past omission."},
+        {type:"truefalse", q:"'The studio got damaged in the storm.' is an informal passive with 'get'.", a:true, hint:"get + past participle.", explain:"True – the get-passive is common in spoken English."},
+        {type:"choice", q:"Why do analytical texts often use the passive?", options:["to focus on the action or result, not on who did it","to make sentences longer","because the active is incorrect in essays"], a:0, hint:"Think about focus.", explain:"The passive puts the focus on the result or object – useful when the agent is unknown or unimportant."}
+      ]},
+    { id:"conditionals", icon:"🔀", title:"Conditionals & Wishes", sub:"if · unless · I wish · mixed",
+      basis:[
+        {type:"gap", q:"If you mix blue and yellow, you ___ (get) green.", a:["get"], hint:"A general truth → zero conditional.", explain:"Zero conditional: present + present."},
+        {type:"gap", q:"If it rains tomorrow, we ___ (move) the photo shoot indoors.", a:["will move","'ll move"], hint:"Type 1: if + present, will + infinitive.", explain:"will move – a real possibility in the future."},
+        {type:"choice", q:"If I ___ more time, I would learn animation.", options:["had","have","will have"], a:0, hint:"Type 2: if + past simple.", explain:"Type 2 (unreal present): If I had …, I would …"},
+        {type:"truefalse", q:"In a type-1 conditional, 'will' normally goes into the if-clause.", a:false, hint:"If + present, …", explain:"False – 'will' goes into the main clause, not the if-clause."},
+        {type:"gap", q:"If she ___ (be) a famous designer, she would live in Milan.", a:["were","was"], hint:"Type 2 – formal: were.", explain:"If she were … (formal) / If she was … (informal)."},
+        {type:"choice", q:"Which sentence is a type-3 conditional?", options:["If we had started earlier, we would have finished.","If we start earlier, we will finish.","If we started earlier, we would finish."], a:0, hint:"Past perfect + would have.", explain:"Type 3: if + past perfect, would have + past participle (unreal past)."}
+      ],
+      standard:[
+        {type:"gap", q:"If the client ___ (not/change) the brief, we would have met the deadline.", a:["hadn't changed","had not changed"], hint:"Type 3: past perfect.", explain:"hadn't changed – unreal past."},
+        {type:"gap", q:"I wish I ___ (can) draw like you.", a:["could"], hint:"wish + past for the present.", explain:"I wish I could … – wish about the present."},
+        {type:"choice", q:"Unless you save your files, …", options:["you will lose your work.","you won't lose your work.","you would have lost your work."], a:0, hint:"unless = if … not.", explain:"If you don't save your files, you will lose your work."},
+        {type:"truefalse", q:"'I wish I had gone to the exhibition.' expresses regret about the past.", a:true, hint:"wish + past perfect.", explain:"True – wish + past perfect = regret about the past."},
+        {type:"gap", q:"If only I ___ (not/delete) that file yesterday!", a:["hadn't deleted","had not deleted"], hint:"Yesterday → past perfect.", explain:"If only + past perfect = regret about the past."},
+        {type:"sort", q:"Build a type-2 conditional.", items:["If I had","a bigger budget,","I would hire","a professional photographer."], hint:"Start with the if-clause.", explain:"If I had a bigger budget, I would hire a professional photographer."}
+      ],
+      profi:[
+        {type:"gap", q:"If I had studied graphic design, I ___ (be) a creative director now.", a:["would be"], hint:"Past condition → present result (mixed).", explain:"Mixed conditional: if + past perfect, would + infinitive."},
+        {type:"choice", q:"'If she weren't so talented, she wouldn't have won the award.' is a …", options:["mixed conditional (present → past)","type-1 conditional","type-3 conditional"], a:0, hint:"Present state, past result.", explain:"Mixed: if + past simple (general present), would have + past participle."},
+        {type:"gap", q:"___ I known about the competition, I would have entered. (inversion)", a:["had"], hint:"Inversion replaces 'If I had known'.", explain:"Had I known … = If I had known … (formal)."},
+        {type:"truefalse", q:"'Should you need help, call us.' means 'If you need help, call us.'", a:true, hint:"Formal inversion with should.", explain:"True – common in formal letters and instructions."},
+        {type:"gap", q:"I wish the neighbours ___ (stop) playing loud music every night!", a:["would stop"], hint:"Annoyance → wish + would.", explain:"wish + would = annoyance or wanting someone else to change."},
+        {type:"choice", q:"Which sentence is correct?", options:["Provided that the files arrive on time, we will print on Monday.","Provided that the files will arrive on time, we will print on Monday.","Provided that the files would arrive on time, we print on Monday."], a:0, hint:"provided that = if – no 'will' in the condition.", explain:"provided (that) / as long as + present, will in the main clause."}
+      ]},
+    { id:"participles", icon:"🧩", title:"Participle Clauses", sub:"-ing · -ed · having done",
+      basis:[
+        {type:"choice", q:"'The woman painting the mural is my aunt.' – 'painting the mural' replaces …", options:["who is painting the mural","who was painted","which paints"], a:0, hint:"It shortens a relative clause.", explain:"Present participle = active relative clause."},
+        {type:"gap", q:"The photos ___ (take) by Annie Leibovitz are famous worldwide.", a:["taken"], hint:"Passive meaning → past participle.", explain:"taken = which were taken."},
+        {type:"choice", q:"___ the door, she saw the surprise.", options:["Opening","Opened","Open"], a:0, hint:"She did it herself → active.", explain:"Opening = When she opened …"},
+        {type:"truefalse", q:"'Designed in 1965, the logo still looks modern.' contains a past participle clause.", a:true, hint:"designed = past participle.", explain:"True – it was designed (passive)."},
+        {type:"gap", q:"The boy ___ (sit) next to me is a talented illustrator.", a:["sitting"], hint:"Active → -ing.", explain:"sitting = who is sitting."},
+        {type:"choice", q:"'Built in 1889, the Eiffel Tower …' – 'built' is a …", options:["past participle","present participle","infinitive"], a:0, hint:"build – built – built.", explain:"Past participle → passive meaning."}
+      ],
+      standard:[
+        {type:"gap", q:"___ (feel) tired, the designer went home early.", a:["feeling"], hint:"Reason, same time, active.", explain:"Feeling tired = Because she felt tired."},
+        {type:"gap", q:"___ (inspire) by Japanese prints, Van Gogh changed his style.", a:["inspired"], hint:"He was inspired → passive.", explain:"Inspired by … = Because he was inspired by …"},
+        {type:"choice", q:"Combine: 'She finished the sketch. Then she scanned it.'", options:["Having finished the sketch, she scanned it.","Finishing the sketch, she had scanned it.","Finished the sketch, she scanned it."], a:0, hint:"Earlier action → having + past participle.", explain:"Having finished = after she had finished."},
+        {type:"truefalse", q:"'Walking down the street, the billboard caught my eye.' is correct.", a:false, hint:"Who is walking?", explain:"False – a dangling participle: the billboard isn't walking. Better: Walking down the street, I noticed the billboard."},
+        {type:"gap", q:"___ (not/know) what to do, he asked his teacher.", a:["not knowing"], hint:"'not' comes first.", explain:"Not knowing … = Because he didn't know …"},
+        {type:"choice", q:"Which sentence is correct?", options:["Looking at the poster, I noticed a hidden message.","Looking at the poster, a hidden message was noticed.","Looked at the poster, I noticed a hidden message."], a:0, hint:"Subject of both parts = the same person.", explain:"The subject of the main clause (I) is also the one looking."}
+      ],
+      profi:[
+        {type:"gap", q:"___ (complete) the project, the team celebrated. (completed first)", a:["having completed"], hint:"Earlier + active.", explain:"Having completed = after they had completed."},
+        {type:"gap", q:"___ (reject) by three agencies, the campaign was finally accepted by a start-up.", a:["having been rejected"], hint:"Earlier + passive.", explain:"Having been rejected = after it had been rejected."},
+        {type:"choice", q:"'Weather permitting, the shoot will take place outside.' is an example of …", options:["an absolute participle construction","a dangling participle","a gerund subject"], a:0, hint:"The participle has its own subject (weather).", explain:"Absolute construction: own subject + participle (= if the weather permits)."},
+        {type:"truefalse", q:"'Having been painted in 1503, the portrait …' expresses an earlier, passive action.", a:true, hint:"having been + past participle.", explain:"True – earlier and passive."},
+        {type:"choice", q:"Rewrite: 'Because he had never seen the sea, he painted it from photos.'", options:["Never having seen the sea, he painted it from photos.","Never seeing the sea, he had painted it from photos.","Having never seen, he painted the sea from photos."], a:0, hint:"Negation + having + past participle.", explain:"Never having seen … (also possible: Having never seen the sea …)."},
+        {type:"sort", q:"Put the parts in the right order.", items:["Considering","the tight deadline,","the design","is impressive."], hint:"'Considering' works like a preposition here.", explain:"Considering the tight deadline, the design is impressive."}
+      ]}
+  ],
+  cheatsheet: [
+    {title:"Design talk", rows:[["layout","arrangement of text and images"],["white / negative space","empty space around elements"],["visual hierarchy","order in which we see things"],["typeface · serif / sans-serif","letter design · with / without 'feet'"],["leading · kerning","line spacing · space between letter pairs"],["focal point · contrast","eye-catcher · light vs. dark, big vs. small"],["mood board · brief","visual collection · client's task description"]]},
+    {title:"Analysing images", rows:[["foreground / background","front / back of the image"],["in the top left-hand corner","position phrases with 'in'"],["caption · speech bubble","text under the image · spoken words"],["close-up · bird's-eye view","very near · from above"],["connotation","associated feelings and ideas"],["juxtapose · allusion","place side by side · indirect reference"],["Useful verbs","suggest · convey · evoke · emphasise · symbolise"],["Steps","introduce → describe → analyse → interpret → evaluate"]]},
+    {title:"Language of persuasion", rows:[["rhetorical question","Don't you deserve the best?"],["alliteration","Sensational savings at Sam's"],["hyperbole","the best coffee in the universe"],["rule of three / tricolon","fast, fresh, friendly"],["imperative · call to action","Buy now! · Join us today!"],["inclusive pronouns","we, us, our"],["antithesis · euphemism","contrast · milder word (pre-owned)"],["ethos · pathos · logos","credibility · emotion · facts and logic"],["AIDA","Attention → Interest → Desire → Action"]]},
+    {title:"Passive & causative", rows:[["present / past","is done · was done"],["progressive","is being done · was being done"],["perfect","has been done · had been done"],["future / modal","will be done · must / can / should be done"],["past modal","should have been done"],["causative","I had my portfolio printed."],["impersonal / personal","It is said that … · He is said to be / to have been …"]]},
+    {title:"Conditionals & wishes", rows:[["Type 0 (facts)","If you heat ice, it melts."],["Type 1 (real future)","If it rains, we will stay inside."],["Type 2 (unreal present)","If I had time, I would …"],["Type 3 (unreal past)","If I had known, I would have …"],["Mixed","If I had studied design, I would be … now."],["wish / if only","present: + past · past: + past perfect · annoyance: + would"],["Inversion (formal)","Had I known … · Should you need help …"],["unless · provided that","if … not · only if (no 'will' in the condition)"]]},
+    {title:"Participle clauses", rows:[["-ing (active, same time)","Feeling tired, she went home."],["-ed (passive)","Inspired by Monet, he …"],["having + pp (earlier)","Having finished the sketch, she …"],["having been + pp (earlier, passive)","Having been rejected, the idea …"],["negation","Not knowing what to do, …"],["⚠ dangling participle","Both parts need the same subject!"]]}
+  ],
+  wrongMsgs: ["Slippery slope – check the hint!","Almost! Give it another go.","No problem – every climber slips sometimes.","Not quite. You've got this!","Not yet – read the task again carefully."],
+  rightMsgs: ["Correct! 🎉","Strong climb! 💪","Spot on! ✅","Great job! ⭐","Nailed it! 🎯"],
+  levelNames: ["Hiker","Trailblazer","Climber","Mountaineer","Alpinist","Summiteer","Legend of the Peak"]
+};
+/* ===================== End of CONFIG – technique below ===================== */
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s).toLowerCase().replace(/[’‘`´]/g,"'").trim().replace(/\s+/g,' ').replace(/[.!?]$/,'').replace(/(\d)\s+(?=\d{3}\b)/g,'$1').replace(/,/g,'.');
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+const BADGES=[
+  {id:"first",e:"🥾",n:"First Step",d:"First correct answer"},
+  {id:"streak5",e:"🔥",n:"Campfire",d:"5 correct in a row"},
+  {id:"streak10",e:"🦅",n:"Eagle Flight",d:"10 correct in a row"},
+  {id:"perfect",e:"❄️",n:"Crystal Clear",d:"A mission without mistakes"},
+  {id:"allBasis",e:"🏕️",n:"Base Camp Set",d:"All missions at Base Camp"},
+  {id:"profi",e:"🧗",n:"Summit Push",d:"A Summit Push mission done"},
+  {id:"xp500",e:"⭐",n:"500 XP",d:"500 experience points"},
+  {id:"master",e:"🏔️",n:"On Top of the World",d:"All missions on all routes"}
+];
+const fresh={xp:0,level:"basis",done:{},badges:{},bestStreak:0};
+let state;try{state={...fresh,...JSON.parse(localStorage.getItem(CONFIG.storageKey)||"{}")}}catch(e){state={...fresh}}
+let streak=0, run=null;
+function save(){try{localStorage.setItem(CONFIG.storageKey,JSON.stringify(state))}catch(e){}updateHud()}
+
+function lvlInfo(xp){const per=100;const l=Math.floor(xp/per)+1;return{l,pct:(xp%per)/per*100,name:CONFIG.levelNames[Math.min(l-1,CONFIG.levelNames.length-1)]}}
+function updateHud(){
+  const i=lvlInfo(state.xp);$("#lvl").textContent=i.l;$("#lvlBar").style.width=i.pct+"%";
+  $("#lvl").parentElement.title="Level "+i.l+" · "+i.name;
+  $("#xp").textContent=state.xp;$("#streak").textContent=streak;
+  $("#badgeCount").textContent=Object.keys(state.badges).length;renderBadges();
+}
+function say(t){const b=$("#bubble");if(b)b.textContent=t}
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),2600)}
+function confetti(n=60){const c=["#1f63b0","#11815a","#f2b400","#ee7d2f","#5fb3ff","#ffffff"];for(let i=0;i<n;i++){const d=document.createElement("i");d.className="confetti";d.style.left=Math.random()*100+"vw";d.style.background=pick(c);d.style.animationDelay=Math.random()*.5+"s";document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}}
+function award(id){if(state.badges[id])return;state.badges[id]=Date.now();const b=BADGES.find(x=>x.id===id);toast("New badge: "+b.e+" "+b.n);confetti(40);save()}
+
+function renderStart(){
+  document.title=CONFIG.title+" · Weltenreise";
+  $("#brand").innerHTML=esc(CONFIG.title)+"<small>"+esc(CONFIG.subject)+"</small>";
+  $("#eyebrow").textContent=CONFIG.subject;$("#title").textContent=CONFIG.title;$("#intro").textContent=CONFIG.intro;
+  $("#roundLen").textContent=CONFIG.roundLength;
+  $("#footer").textContent=CONFIG.teacher+" · "+CONFIG.subject;
+  $("#levels").innerHTML=Object.entries(CONFIG.levels).map(([k,v])=>`<button class="level ${state.level===k?'active':''}" data-l="${k}"><span class="alt">${esc(v.alt||"")}</span><b>${v.icon} ${esc(v.name)}</b><span>${esc(v.text)} · +${v.xp} XP</span></button>`).join("");
+  document.querySelectorAll(".level").forEach(b=>b.onclick=()=>{state.level=b.dataset.l;save();renderStart();say({basis:"Base Camp – a great place to warm up!",standard:"The Ridge – watch your step!",profi:"Summit Push! Only the brave go here."}[state.level])});
+  $("#missions").innerHTML=CONFIG.missions.map(m=>{const p=state.done[m.id+"-"+state.level]||0;return `<button class="mission" data-m="${m.id}"><span class="mIcon">${m.icon}</span><span><b>${esc(m.title)}</b><small>${esc(m.sub||"")}</small></span><span class="ring" style="--p:${p}" data-t="${p}%"></span></button>`}).join("");
+  document.querySelectorAll(".mission").forEach(b=>b.onclick=()=>startMission(b.dataset.m));
+  $("#cheatTitle").textContent="Cheat sheet · "+CONFIG.title;
+  $("#cheat").innerHTML=CONFIG.cheatsheet.map(s=>`<h3>${esc(s.title)}</h3><table>${s.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table>`).join("");
+  updateHud();
+}
+function renderBadges(){$("#badges").innerHTML=BADGES.map(b=>`<div class="badge ${state.badges[b.id]?'':'locked'}"><div class="e">${b.e}</div><b>${b.n}</b><small>${b.d}</small></div>`).join("")}
+
+function startMission(id){
+  const m=CONFIG.missions.find(x=>x.id===id);const pool=m[state.level]||[];
+  run={m,qs:shuffle(pool).slice(0,CONFIG.roundLength),i:0,results:[],tries:0,hint:false};
+  $("#game").hidden=false;showQ();$("#game").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function header(){const lv=CONFIG.levels[state.level];return `<div class="gameHead"><div><div class="meta">${run.m.icon} ${esc(lv.name)} · Task ${run.i+1} of ${run.qs.length}</div><h2>${esc(run.m.title)}</h2></div><button class="btn ghost" id="quit">✕ Quit</button></div><div class="dots">${run.qs.map((_,k)=>`<i class="${k<run.i?(run.results[k]?'ok':'bad'):k===run.i?'now':''}"></i>`).join("")}</div>`}
+const TYPE={gap:"Fill the gap",choice:"Choose",truefalse:"True or false?",sort:"Put in order"};
+function showQ(){
+  const q=run.qs[run.i];run.tries=0;run.hint=false;run.sel=null;
+  let body="";
+  if(q.type==="gap"){const parts=esc(q.q).split("___");body=`<div class="prompt">${parts[0]}<input class="blank" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Answer">${parts[1]||""}</div>`}
+  else if(q.type==="choice"){run.order=shuffle(q.options.map((o,k)=>k));body=`<div class="prompt">${esc(q.q)}</div><div class="choices">${run.order.map(k=>`<button class="choice" data-k="${k}">${esc(q.options[k])}</button>`).join("")}</div>`}
+  else if(q.type==="truefalse"){body=`<div class="prompt">${esc(q.q)}</div><div class="choices"><button class="choice" data-k="1">✔ True</button><button class="choice" data-k="0">✘ False</button></div>`}
+  else if(q.type==="sort"){run.cur=shuffle(q.items);if(run.cur.join()===q.items.join())run.cur.reverse();body=`<div class="prompt">${esc(q.q)}</div><div class="sortList" id="sortList"></div>`}
+  $("#game").innerHTML=header()+`<div class="promptCard"><span class="typeTag">${TYPE[q.type]}</span>${body}</div><div class="feedback" id="fb"></div><div class="actions"><button class="btn" id="hintBtn">💡 Hint</button><button class="btn primary" id="check">Check</button></div>`;
+  $("#quit").onclick=()=>{$("#game").hidden=true;renderStart()};
+  $("#hintBtn").onclick=()=>{run.hint=true;fb("info","💡 "+esc(q.hint||"Read the task again carefully."))};
+  $("#check").onclick=check;
+  if(q.type==="gap"){const a=$("#ans");a.focus({preventScroll:true});a.onkeydown=e=>{if(e.key==="Enter")check()}}
+  if(q.type==="choice"||q.type==="truefalse")document.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{document.querySelectorAll(".choice").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");run.sel=+b.dataset.k});
+  if(q.type==="sort")drawSort();
+}
+function drawSort(){$("#sortList").innerHTML=run.cur.map((t,k)=>`<div class="sortItem"><b>${k+1}.</b><span>${esc(t)}</span><button data-k="${k}" data-d="-1" aria-label="move up">▲</button><button data-k="${k}" data-d="1" aria-label="move down">▼</button></div>`).join("");
+  document.querySelectorAll(".sortItem button").forEach(b=>b.onclick=()=>{const k=+b.dataset.k,j=k+ +b.dataset.d;if(j<0||j>=run.cur.length)return;[run.cur[k],run.cur[j]]=[run.cur[j],run.cur[k]];drawSort()})}
+function fb(cls,html){const el=$("#fb");el.className="feedback "+cls;el.innerHTML=html}
+function isRight(q){
+  if(q.type==="gap"){const v=norm($("#ans").value);if(!v)return null;return q.a.some(x=>norm(x)===v)}
+  if(q.type==="choice"){if(run.sel===null)return null;return run.sel===q.a}
+  if(q.type==="truefalse"){if(run.sel===null)return null;return (run.sel===1)===q.a}
+  if(q.type==="sort")return run.cur.join("|")===q.items.join("|");
+}
+function solution(q){return q.type==="gap"?q.a[0]:q.type==="choice"?q.options[q.a]:q.type==="truefalse"?(q.a?"True":"False"):q.items.join(" → ")}
+function check(){
+  const q=run.qs[run.i];const r=isRight(q);
+  if(r===null){fb("info","Please type or choose an answer first.");return}
+  run.tries++;
+  if(r){
+    streak++;state.bestStreak=Math.max(state.bestStreak,streak);
+    let gain=CONFIG.levels[state.level].xp;if(run.tries>1||run.hint)gain=Math.round(gain/2);if(streak>=3)gain+=5;
+    state.xp+=gain;run.results[run.i]=run.tries===1;
+    fb("ok",pick(CONFIG.rightMsgs)+` <span style="float:right">+${gain} XP${streak>=3?" · 🔥 Streak!":""}</span><small>${esc(q.explain||"")}</small>`);
+    award("first");if(streak>=5)award("streak5");if(streak>=10)award("streak10");if(state.xp>=500)award("xp500");
+    $("#xp").parentElement.classList.remove("pop");void $("#xp").offsetWidth;$("#xp").parentElement.classList.add("pop");
+    save();next();
+  }else{
+    streak=0;updateHud();
+    if(run.tries<2){fb("bad",esc(pick(CONFIG.wrongMsgs))+`<small>💡 ${esc(q.hint||"")}</small>`);
+      if(q.type==="choice"||q.type==="truefalse"){document.querySelectorAll(".choice.sel").forEach(b=>{b.classList.add("wrong");b.classList.remove("sel")});run.sel=null}}
+    else{run.results[run.i]=false;fb("bad",`The answer is: <b>${esc(solution(q))}</b><small>${esc(q.explain||"")}</small>`);
+      if(q.type==="choice"||q.type==="truefalse")document.querySelectorAll(".choice").forEach(b=>{const k=+b.dataset.k;if(q.type==="choice"?k===q.a:(k===1)===q.a)b.classList.add("right")});
+      next()}
+  }
+}
+function next(){const b=$("#check");b.textContent=run.i+1<run.qs.length?"Next →":"Results";$("#hintBtn").hidden=true;
+  b.onclick=()=>{run.i++;run.i<run.qs.length?showQ():finish()};b.focus()}
+function finish(){
+  const ok=run.results.filter(Boolean).length,n=run.qs.length,pct=Math.round(ok/n*100);
+  const key=run.m.id+"-"+state.level;state.done[key]=Math.max(state.done[key]||0,pct);
+  if(pct===100)award("perfect");if(state.level==="profi"&&pct>=60)award("profi");
+  if(CONFIG.missions.every(m=>(state.done[m.id+"-basis"]||0)>=60))award("allBasis");
+  if(CONFIG.missions.every(m=>Object.keys(CONFIG.levels).every(l=>(state.done[m.id+"-"+l]||0)>=60)))award("master");
+  save();const stars=pct>=90?3:pct>=60?2:pct>=30?1:0;if(stars>=2)confetti();
+  const msg=stars===3?"Summit reached!":stars===2?"Great climb!":stars===1?"A good start – practise again!":"Don't give up – check the cheat sheet and try again.";
+  say(stars>=2?"Wow, what a view from up here! 🏔️":"Every climber needs a second attempt. Let's go again!");
+  $("#game").innerHTML=`<div class="result"><div class="stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</div><h2>${msg}</h2><p>${ok} of ${n} correct at the first attempt · Level ${lvlInfo(state.xp).l} (${esc(lvlInfo(state.xp).name)})</p><div class="actions"><button class="btn primary" id="again">↻ Try again</button><button class="btn" id="back">Other mission</button></div></div>`;
+  $("#again").onclick=()=>startMission(run.m.id);$("#back").onclick=()=>{$("#game").hidden=true;renderStart();$("#missionSection").scrollIntoView({behavior:"smooth"})};
+}
+$("#cheatBtn").onclick=()=>{const s=$("#cheatSection");s.hidden=!s.hidden;if(!s.hidden)s.scrollIntoView({behavior:"smooth"})};
+$("#resetBtn").onclick=()=>{if(confirm("Do you really want to delete all your progress?")){state={...fresh};streak=0;save();renderStart()}};
+// falling snow in the hero
+(function(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const h=$("#hero");for(let i=0;i<45;i++){const f=document.createElement("i");f.className="flake";const s=2+Math.random()*5;f.style.width=f.style.height=s+"px";f.style.left=Math.random()*100+"%";f.style.setProperty("--dx",(Math.random()*60-30)+"px");f.style.animationDuration=(6+Math.random()*8)+"s";f.style.animationDelay=(-Math.random()*14)+"s";f.style.opacity=.4+Math.random()*.5;h.appendChild(f)}})();
+renderStart();
+</script>
+</body>
+</html>
