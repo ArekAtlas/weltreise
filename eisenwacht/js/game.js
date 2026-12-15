@@ -20,7 +20,12 @@
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* Speicher nicht verfügbar */ } }
 
-  const SPEAKER_SIGIL = { Xardas: 'tower', Harad: 'anvil', Matteo: 'scales', Lee: 'swords', Greg: 'anchor', Thorus: 'daggers', Diego: 'bow', Raven: 'raven', Du: 'hero', Händler: 'merchant' };
+  const SPEAKER_NPC = { Elra: 'elra', Brandt: 'brandt', Mila: 'mila', Gerold: 'gerold', Rena: 'rena', Krell: 'krell', Finn: 'finn', Morvak: 'morvak' };
+  // Rundes Porträt: Figur aus der Geschichte oder der eigene Held
+  function portrait(sp, size) {
+    const inner = sp === 'Du' ? A.hero(S ? S.equipped : {}, size * .92, S ? E.rankIndex(S) : 0) : A.npc(SPEAKER_NPC[sp] || 'elra', size * .95, true);
+    return `<div class="portrait ${sp === 'Du' ? 'p-hero' : 'p-' + (SPEAKER_NPC[sp] || '')}" style="width:${size}px;height:${size}px">${inner}</div>`;
+  }
 
   function toast(msg, kind) {
     const t = el(`<div class="toast ${kind || ''}">${msg}</div>`);
@@ -44,7 +49,7 @@
     $('#hud-xp').textContent = S.xp + ' XP';
     $('#hud-gold').textContent = S.gold;
     $('#hud-runes').innerHTML = C.RUNES.map((r, i) => A.rune(i, r.color, S.runes[i], 26)).join('');
-    $('#hud-runes').title = S.runes.filter(Boolean).length + ' von 5 Runen gefunden';
+    $('#hud-runes').title = S.runes.filter(Boolean).length + ' von 5 Edelsteinen gefunden';
   }
   function setChrome(on) {
     document.body.classList.toggle('no-chrome', !on);
@@ -94,7 +99,7 @@
         <div class="rankup-sigil">${A.hero({ weapon: S.equipped.weapon }, 120, idx)}</div>
         <div class="eyebrow">Rangaufstieg</div>
         <h2 class="rank-title">${esc(rk.name)}</h2>
-        <div class="dialog-line">${A.sigil(SPEAKER_SIGIL[sp] || 'hero', 56)}<div><b>${esc(sp)}</b><p>${esc(line)}</p></div></div>
+        <div class="dialog-line">${portrait(sp, 64)}<div><b>${esc(sp)}</b><p>${esc(line)}</p></div></div>
         <button class="btn gold" data-close="ok">Weiter</button>
       </div>`, { cls: 'rankup', onClose: () => { updateHud(); if (then) then(); } });
   }
@@ -106,19 +111,22 @@
     const n = show(`<div class="title-screen">
       <div class="title-box panel-dark">
         <div class="eyebrow">Ein Rechen-Abenteuer</div>
-        <h1 class="game-title">Gothic II<span>Das Geheimnis der verlorenen Runen</span></h1>
-        <p class="lead">Xardas braucht deine Hilfe. Fünf magische Runen sind verschwunden – und nur wer klug rechnet, kann sie finden.</p>
+        <div class="title-crown">${A.crown(150)}</div>
+        <h1 class="game-title">Eisenwacht<span>Die gestohlene Sonnenkrone</span></h1>
+        <p class="lead">Der Schattenfürst Morvak hat die fünf Edelsteine der Sonnenkrone geraubt. Nur wer klug rechnet, kann sie zurückholen.</p>
         <div class="col">
           ${has ? '<button class="btn gold big" id="b-continue">Abenteuer fortsetzen</button>' : ''}
           <button class="btn ${has ? 'ghost' : 'gold big'}" id="b-new">${has ? 'Neues Spiel beginnen' : 'Neues Abenteuer beginnen'}</button>
+          ${has ? '<button class="btn ghost small" id="b-intro">Intro ansehen</button>' : ''}
           <button class="btn ghost small" id="b-parents">Elternbereich</button>
         </div>
         <p class="fineprint">Dein Fortschritt wird automatisch in diesem Browser gespeichert.</p>
       </div></div>`, 'title');
     $('#backdrop').innerHTML = A.scene('title');
-    const startNew = () => { S = E.newState(); save(); setChrome(true); updateHud(); openChapter(0); };
+    const startNew = () => { S = E.newState(); save(); introScreen(() => { setChrome(true); updateHud(); openChapter(0); }); };
     if (has) $('#b-continue', n).onclick = () => { S = load(); setChrome(true); updateHud(); mapScreen(); };
     $('#b-new', n).onclick = () => has ? confirmModal('Neues Spiel?', 'Der bisherige Spielstand wird dabei gelöscht.', 'Ja, neu beginnen', startNew) : startNew();
+    if ($('#b-intro', n)) $('#b-intro', n).onclick = () => { S = load(); introScreen(titleScreen); };
     $('#b-parents', n).onclick = () => { S = load() || E.newState(); setChrome(true); updateHud(); parentsScreen(); };
   }
 
@@ -158,7 +166,8 @@
       </div></div>`, opts.nav || null);
     const render = () => {
       const [sp, txt] = lines[k];
-      $('.dialog-portrait', n).innerHTML = (sp === 'Du' ? `<div class="portrait-hero">${A.hero(S.equipped, 96, E.rankIndex(S))}</div>` : A.sigil(SPEAKER_SIGIL[sp] || 'hero', 104)) + `<div class="nameplate">${esc(sp)}</div>`;
+      $('.dialog-portrait', n).innerHTML = portrait(sp, 108) + `<div class="nameplate">${esc(sp)}</div>`;
+      const pz = $('.dialog-portrait .portrait', n); if (pz) { pz.classList.add('talk'); }
       $('.speaker', n).textContent = sp === 'Du' ? 'Du' : sp;
       const w = $('.words', n); w.textContent = txt; w.classList.remove('fade'); void w.offsetWidth; w.classList.add('fade');
       $('#d-next', n).textContent = k === lines.length - 1 ? (opts.lastLabel || 'Los geht\'s') : 'Weiter';
@@ -215,12 +224,63 @@
   function bossPanel(hp, max) {
     return `<div class="boss-panel panel-dark">
       <div class="fighter hero-side">${A.hero(S.equipped, 64, E.rankIndex(S))}<div class="fname">Du</div><div class="shield-fx"></div></div>
-      <div class="boss-center"><div class="boss-name">Raven</div>
+      <div class="boss-center"><div class="boss-name">Schattenfürst Morvak</div>
         <div class="hpbar"><div class="hpfill" style="width:${hp / max * 100}%"></div><span class="hptext">${hp} / ${max} Lebenspunkte</span></div>
-        <div class="boss-note">Jede richtige Rechnung trifft Raven mit 100 Schaden. Falsche Antworten prallen an deinem Runenschild ab.</div>
+        <div class="boss-note">Jede richtige Rechnung schickt das Licht der Edelsteine auf Morvak: 100 Schaden. Seine Schattenblitze prallen an deinem Schild ab.</div>
       </div>
-      <div class="fighter boss-side">${A.sigil('raven', 84, 'boss')}<div class="fname">Raven</div><div class="bolt"></div></div>
+      <div class="fighter boss-side"><div class="boss-sprite">${A.npc('morvak', 96)}</div><div class="fname">Morvak</div><div class="bolt"></div></div>
     </div>`;
+  }
+
+
+  /* ---------- Intro ---------- */
+  function introScreen(onDone) {
+    setChrome(false);
+    const STEPS = [
+      { cls: 'i-day', text: 'Im Königreich Eisenwacht leuchtete einst die Sonnenkrone hoch über der Burg. Solange sie strahlte, war das Land hell und friedlich.' },
+      { cls: 'i-night', text: 'Doch eines Nachts kam der Schattenfürst Morvak – und mit ihm die Dunkelheit.' },
+      { cls: 'i-break', text: 'Er brach die fünf Edelsteine aus der Krone und schleuderte sie in alle Richtungen: in Schmieden und Häfen, in Schluchten und finstere Täler.' },
+      { cls: 'i-hero', text: 'Die Edelsteine verbergen sich hinter Zahlenrätseln. Nur wer klug rechnen kann, kann sie zurückholen …' },
+      { cls: 'i-title', text: '… und dieser Held bist du!' }
+    ];
+    const n = show(`<div class="intro"><div class="intro-stage i-day">
+        <div class="intro-scene">${A.scene('title')}</div>
+        <div class="intro-night"></div>
+        <div class="intro-crown"><div class="crown-rays"></div>${A.crown(150)}</div>
+        <div class="intro-gems">${C.RUNES.map((r, i) => `<span class="ig ig${i}">${A.gem(i, r.color, true, 30)}</span>`).join('')}</div>
+        <div class="intro-villain">${A.npc('morvak', 170)}</div>
+        <div class="intro-hero">${A.hero({}, 120, 0)}</div>
+        <div class="intro-logo"><h1 class="game-title">Eisenwacht<span>Die gestohlene Sonnenkrone</span></h1></div>
+      </div>
+      <div class="intro-caption panel-dark"><p id="i-text" aria-live="polite"></p><div class="row"><button class="btn ghost small" id="i-skip">Überspringen</button><button class="btn gold" id="i-next">Weiter</button></div></div></div>`, 'title');
+    const stage = $('.intro-stage', n), txt = $('#i-text', n);
+    let k = 0, timer = null, typer = null;
+    const alive = () => document.body.contains(stage);
+    const stop = () => { clearTimeout(timer); clearInterval(typer); };
+    const end = () => { stop(); if (alive()) onDone(); };
+    const next = () => { if (!alive()) return stop(); if (k < STEPS.length - 1) { k++; go(); } else end(); };
+    function go() {
+      stop();
+      stage.className = 'intro-stage ' + STEPS.slice(0, k + 1).map(x => x.cls).join(' ');
+      const full = STEPS[k].text; let i = 0;
+      if (calm()) txt.textContent = full;
+      else { txt.textContent = ''; typer = setInterval(() => { i += 2; txt.textContent = full.slice(0, i); if (i >= full.length) clearInterval(typer); }, 28); }
+      $('#i-next', n).textContent = k === STEPS.length - 1 ? 'Abenteuer beginnen' : 'Weiter';
+      if (k < STEPS.length - 1) timer = setTimeout(next, 7000);
+    }
+    $('#i-next', n).onclick = next;
+    $('#i-skip', n).onclick = end;
+    go();
+    setTimeout(() => { const b = $('#i-next', n); if (b) b.focus(); }, 50);
+  }
+
+  function comboBanner(streak) {
+    if (calm()) return;
+    const b = el(`<div class="combo">Serie ×${streak}!</div>`);
+    document.body.appendChild(b);
+    document.body.classList.remove('shake-screen'); void document.body.offsetWidth; document.body.classList.add('shake-screen');
+    burst(document.body, window.innerWidth / 2 + window.scrollX, 150 + window.scrollY, ['#ffe08a', '#ff9a3a', '#ffffff', '#f0c040'], 26, 160);
+    setTimeout(() => b.remove(), 1700);
   }
 
   /* ---------- Bewegung & Effekte ---------- */
@@ -246,8 +306,10 @@
       burst(banner, cx, cy, ['#ffffff', '#ffe08a', '#c8c8c8', '#ff9a5a'], 16, 70);
     };
     if (calm()) { finish(); return; }
-    hero.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${dx * .45}px,-26px)` }, { transform: `translate(${dx}px,0)` }, { transform: `translate(${dx}px,0)` }, { transform: 'translate(0,0)' }],
+    hero.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${dx * .45}px,-30px)` }, { transform: `translate(${dx}px,0)` }, { transform: `translate(${dx}px,0)` }, { transform: 'translate(0,0)' }],
       { duration: 1000, easing: 'steps(10)' });
+    const w = $('.weapon', hero);
+    if (w) w.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(-60deg)' }, { transform: 'rotate(120deg)' }, { transform: 'rotate(120deg)' }, { transform: 'rotate(0deg)' }], { duration: 600, delay: 250, easing: 'steps(6)' });
     setTimeout(finish, 450);
   }
   function enemyLunge(n) {
@@ -256,11 +318,12 @@
     enemy.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-60px)' }, { transform: 'translateX(0)' }], { duration: 500, easing: 'steps(5)' });
     setTimeout(() => { hero.classList.remove('block'); void hero.offsetWidth; hero.classList.add('block'); }, 220);
   }
-  function magicBolt(n) {
-    const a = $('.hero-side', n), b = $('.boss-side', n);
+  function magicBolt(n, reverse) {
+    let a = $('.hero-side', n), b = $('.boss-side', n);
     if (!a || !b || calm()) return;
+    if (reverse) [a, b] = [b, a];
     const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
-    const color = C.RUNES[Math.floor(Math.random() * 5)].color;
+    const color = reverse ? '#9a40e0' : C.RUNES[Math.floor(Math.random() * 5)].color;
     const bolt = el(`<i class="bolt-fx" style="left:${ra.left + ra.width / 2}px;top:${ra.top + ra.height / 2}px;background:${color};box-shadow:0 0 14px ${color}"></i>`);
     document.body.appendChild(bolt);
     bolt.animate([{ transform: 'translate(0,0) scale(.6)' }, { transform: `translate(${rb.left - ra.left}px,${rb.top - ra.top - 20}px) scale(1.4)` }], { duration: 450, easing: 'steps(9)' }).onfinish = () => {
@@ -290,6 +353,7 @@
   }
   function bossAttack(n) {
     const h = $('.hero-side', n); if (!h) return;
+    magicBolt(n, true);
     h.classList.remove('blocked'); void h.offsetWidth; h.classList.add('blocked');
   }
 
@@ -306,7 +370,7 @@
     if (res.first) {
       items.push(`<li><span class="big-num">+${res.xp}</span> Erfahrungspunkte${ch.boss ? ' <small>(500 Kapitel + 1.000 Endgegner)</small>' : ''}</li>`);
       if (res.gold) items.push(`<li><span class="big-num">+${res.gold}</span> Gold</li>`);
-      if (res.rune != null) items.push(`<li class="rune-reward">${A.rune(res.rune, C.RUNES[res.rune].color, true, 64)}<span>Du hast die <b>${C.RUNES[res.rune].name}</b> gefunden!</span></li>`);
+      if (res.rune != null) items.push(`<li class="rune-reward">${A.rune(res.rune, C.RUNES[res.rune].color, true, 64)}<span>Du hast den <b>${C.RUNES[res.rune].name}</b> gefunden! Noch ${5 - S.runes.filter(Boolean).length} Edelsteine fehlen.</span></li>`);
       if (res.item) items.push(`<li class="rune-reward">${A.itemIcon(res.item, 64)}<span><b>${E.item(res.item).name}</b> – sie ist bereits angelegt.</span></li>`);
       if (i + 1 < C.CHAPTERS.length) items.push(`<li>Neuer Ort freigeschaltet: <b>${esc(C.CHAPTERS[i + 1].title)}</b></li>`);
     } else items.push('<li>Kapitel erneut gemeistert! Die XP und das Gold für jede gelöste Aufgabe hast du schon bekommen. Den Kapitelbonus gibt es nur beim ersten Mal.</li>');
@@ -533,13 +597,14 @@
       save();
       let msg = `<b>Richtig!</b> <span class="gain">+${res.xp} XP</span> <span class="gain gold-t">+${res.gold} Gold</span>`;
       if (res.bonus) msg += `<div class="streak">Serie! ${res.streak} richtige Antworten in Folge: <span class="gain">+${res.bonus} Bonus-XP</span></div>`;
-      if (opts.mode === 'boss') msg += `<div class="streak">Die Runen leuchten auf – Raven verliert 100 Lebenspunkte!</div>`;
+      if (opts.mode === 'boss') msg += `<div class="streak">Die Edelsteine leuchten auf – Morvak verliert 100 Lebenspunkte!</div>`;
       setFeedback('ok', msg);
       card.classList.add('solved');
       if (opts.onSolved) opts.onSolved(res);
       render();
       floatGain(`+${res.xp + (res.bonus || 0)} XP`, card);
       flyCoins(card, Math.min(8, 3 + Math.round(res.gold / 4)));
+      if (res.bonus) comboBanner(res.streak);
     }
 
     function submit() {
@@ -656,7 +721,7 @@
           <h3>Ausrüstung</h3>
           <div class="equip-slot">${w ? A.itemIcon(w.id, 44) : '<span class="empty-slot"></span>'}<div><small>Waffe</small><b>${w ? esc(w.name) : 'Fäuste'}</b></div></div>
           <div class="equip-slot">${ar ? A.itemIcon(ar.id, 44) : '<span class="empty-slot"></span>'}<div><small>Rüstung</small><b>${ar ? esc(ar.name) : 'Sträflingskleidung'}</b></div></div>
-          <h3>Runen</h3>
+          <h3>Edelsteine der Sonnenkrone</h3>
           <div class="rune-row">${C.RUNES.map((r, i) => `<div class="rune-cell ${S.runes[i] ? '' : 'missing'}">${A.rune(i, r.color, S.runes[i], 44)}<small>${S.runes[i] ? r.name : '???'}</small></div>`).join('')}</div>
           <div class="row"><button class="btn gold small" id="b-inv">Zum Inventar</button><button class="btn ghost small" id="b-shop">Zum Händler</button></div>
         </div>
@@ -675,7 +740,7 @@
         return `<div class="item-card ${eq ? 'equipped' : ''}">${A.itemIcon(it.id, 56)}<div class="item-info"><b>${esc(it.name)}</b><small>${it.slot === 'weapon' ? 'Waffe · Angriff +' : 'Rüstung · Schutz +'}${it.power}</small><p>${esc(it.desc)}</p></div>
           <button class="btn small ${eq ? 'ghost' : 'gold'}" data-${eq ? 'off' : 'on'}="${it.id}">${eq ? 'Ablegen' : 'Ausrüsten'}</button></div>`;
       }).join('')}</div>` : '<p class="empty">Dein Beutel ist noch leer. Beim Händler kannst du dir mit deinem Gold Waffen und Rüstungen kaufen.</p>'}
-      <h3>Runen</h3>
+      <h3>Edelsteine der Sonnenkrone</h3>
       <div class="rune-row">${C.RUNES.map((r, i) => `<div class="rune-cell ${S.runes[i] ? '' : 'missing'}">${A.rune(i, r.color, S.runes[i], 48)}<small>${S.runes[i] ? r.name : 'noch nicht gefunden'}</small></div>`).join('')}</div>
       <div class="row"><button class="btn ghost small" id="b-shop">Zum Händler</button><button class="btn ghost small" id="b-char">Zum Charakter</button></div>
     </div>`, 'inv');
@@ -688,7 +753,7 @@
   /* ---------- Händler ---------- */
   function shopScreen() {
     const n = show(`<div class="panel parchment">
-      <div class="panel-head merchant-head">${A.sigil('merchant', 72)}<div><h2>Händler</h2><p>„Willkommen, Fremder! Gute Ware für ehrliches Gold.“</p></div><div class="gold-pill">${S.gold} Gold</div></div>
+      <div class="panel-head merchant-head">${portrait('Mila', 76)}<div><h2>Milas Laden</h2><p>„Willkommen, Abenteurer! Gute Ware für ehrliches Gold.“</p></div><div class="gold-pill">${S.gold} Gold</div></div>
       <div class="item-grid">${C.ITEMS.map(it => {
         const c = E.canBuy(S, it.id); const owned = S.inventory.includes(it.id);
         return `<div class="item-card ${owned ? 'owned' : ''}">${A.itemIcon(it.id, 56)}<div class="item-info"><b>${esc(it.name)}</b><small>${it.slot === 'weapon' ? 'Waffe · Angriff +' : 'Rüstung · Schutz +'}${it.power}${it.rank ? ` · ab ${esc(C.RANKS[it.rank].name)}` : ''}</small><p>${esc(it.desc)}</p></div>
@@ -712,14 +777,15 @@
     const found = S.runes.filter(Boolean).length;
     const n = show(`<div class="panel parchment quest-panel">
       <div class="panel-head"><h2>Questbuch</h2></div>
-      <div class="main-quest"><h3>Hauptquest: Die verlorenen Runen</h3>
-        <p>Finde die fünf Runen, die Raven gestohlen hat, und besiege ihn im Tempel des Adanos.</p>
-        <div class="rune-row">${C.RUNES.map((r, i) => A.rune(i, r.color, S.runes[i], 40)).join('')}</div><p><b>${found} von 5</b> Runen gefunden.</p></div>
+      <div class="main-quest"><h3>Hauptquest: Die gestohlene Sonnenkrone</h3>
+        <div class="quest-crown">${A.crown(110, S.runes)}</div>
+        <p>Finde die fünf Edelsteine, die der Schattenfürst Morvak aus der Sonnenkrone gebrochen hat, und besiege ihn im Schattentempel.</p>
+        <div class="rune-row">${C.RUNES.map((r, i) => A.rune(i, r.color, S.runes[i], 40)).join('')}</div><p><b>${found} von 5</b> Edelsteinen gefunden.</p></div>
       <ol class="quest-list">${C.CHAPTERS.map((ch, i) => {
         const st = S.chapters[i]; const open = i < S.unlocked;
         const status = st.done ? '<span class="q-done">Erfüllt</span>' : (open ? `<span class="q-open">Aktiv · ${st.slot} von ${ch.plan.length}</span>` : '<span class="q-locked">Verschlossen</span>');
         const reward = ch.reward.rune != null ? `Belohnung: ${C.RUNES[ch.reward.rune].name}` : (ch.boss ? 'Belohnung: Schwere Drachenjägerrüstung' : `Belohnung: ${ch.reward.gold} Gold`);
-        return `<li class="${st.done ? 'done' : (open ? 'open' : 'locked')}">${A.sigil(ch.sigil, 52)}<div><b>${esc(ch.title)}</b> <small>– ${esc(ch.giver)}</small><p>${open ? esc(ch.quest) : 'Noch unbekannt …'}</p><small>${esc(ch.topic)} · ${reward}</small></div>${status}${open ? `<button class="btn small ${st.done ? 'ghost' : 'gold'}" data-ch="${i}">${st.done ? 'Wiederholen' : 'Spielen'}</button>` : ''}</li>`;
+        return `<li class="${st.done ? 'done' : (open ? 'open' : 'locked')}">${open ? portrait(ch.giver, 52) : '<div class="portrait locked" style="width:52px;height:52px"></div>'}<div><b>${esc(ch.title)}</b> <small>– ${esc(ch.giver)}</small><p>${open ? esc(ch.quest) : 'Noch unbekannt …'}</p><small>${esc(ch.topic)} · ${reward}</small></div>${status}${open ? `<button class="btn small ${st.done ? 'ghost' : 'gold'}" data-ch="${i}">${st.done ? 'Wiederholen' : 'Spielen'}</button>` : ''}</li>`;
       }).join('')}</ol>
       ${S.chapters[7].done ? '<div class="row center"><button class="btn gold" id="b-cert">Abschlussurkunde</button></div>' : ''}
     </div>`, 'quest');
@@ -875,14 +941,14 @@
     const n = show(`<div class="cert-wrap">
       <div class="certificate">
         <div class="cert-border">
-          <div class="cert-seal">${A.sigil('raven', 70)}</div>
+          <div class="cert-seal">${A.crown(120)}</div>
           <div class="eyebrow">Urkunde</div>
           <h1>Drachenjäger</h1>
           <p>Hiermit wird feierlich bestätigt, dass</p>
           <div class="cert-name"><input id="cert-name" placeholder="Name eintragen" value="${esc(S.heroName || '')}" maxlength="40" aria-label="Name für die Urkunde"></div>
-          <p>alle fünf verlorenen Runen gefunden, den dunklen Magier Raven im Tempel des Adanos besiegt und dabei das Einmaleins, das Teilen und die Regel „Punkt vor Strich“ gemeistert hat.</p>
+          <p>alle fünf Edelsteine der Sonnenkrone gefunden, den Schattenfürsten Morvak im Schattentempel besiegt und dabei das Einmaleins, das Teilen und die Regel „Punkt vor Strich“ gemeistert hat.</p>
           <div class="cert-runes">${C.RUNES.map((r, i) => A.rune(i, r.color, true, 40)).join('')}</div>
-          <div class="cert-foot"><div><span>${d}</span><small>Datum</small></div><div><span class="sig">Xardas</span><small>Hüter der Runen</small></div></div>
+          <div class="cert-foot"><div><span>${d}</span><small>Datum</small></div><div><span class="sig">Elra</span><small>Hofzauberin von Eisenwacht</small></div></div>
           <p class="cert-stats">${S.stats.solved} Aufgaben gelöst · ${S.xp} Erfahrungspunkte</p>
         </div>
       </div>

@@ -1,4 +1,4 @@
-/* Aufgabengenerator für „Das Geheimnis der verlorenen Runen“
+/* Aufgabengenerator für „Eisenwacht – Die gestohlene Sonnenkrone“
  * Zahlenraum 0–1000 (auch Zwischenergebnisse), Division immer ohne Rest,
  * keine negativen Zahlen, keine Klammern. Jede erzeugte Aufgabe wird vor der
  * Ausgabe mit validateTask() geprüft.
@@ -400,7 +400,7 @@
   }
 
   /* Fehlerdetektiv */
-  const CULPRITS = ['Bandit Bromor', 'Bandit Juan', 'Bandit Skip', 'Bandit Esteban', 'Bandit Fisk', 'Der Schreiber des Lagers'];
+  const CULPRITS = ['Räuber Grimm', 'Räuber Knut', 'Räuberin Hilde', 'Räuber Bolko', 'Räuber Fips', 'Der Schreiber der Räuber'];
   function genFixError(p, ctx) {
     const lvl = p.level || 2;
     const kinds = p.kinds || ['pvs', 'fact', 'calc'];
@@ -464,26 +464,26 @@
   function wordTemplates(lvl, ctx) {
     const r = () => pickRow(null, ctx, 2), f = () => pickFactor(2);
     const L1 = [
-      () => { const a = r(), b = f(); return { text: `Harad schmiedet jeden Tag ${a} Schwerter. Wie viele Schwerter hat er nach ${b} Tagen geschmiedet?`, tokens: [a, '*', b], unit: 'Schwerter' }; },
-      () => { const a = r(), b = f(); return { text: `In Xardas' Turm stehen ${a} Regale. In jedem Regal liegen ${b} Spruchrollen. Wie viele Spruchrollen sind es zusammen?`, tokens: [a, '*', b], unit: 'Spruchrollen' }; },
+      () => { const a = r(), b = f(); return { text: `Brandt schmiedet jeden Tag ${a} Schwerter. Wie viele Schwerter hat er nach ${b} Tagen geschmiedet?`, tokens: [a, '*', b], unit: 'Schwerter' }; },
+      () => { const a = r(), b = f(); return { text: `In Elras Turm stehen ${a} Regale. In jedem Regal liegen ${b} Spruchrollen. Wie viele Spruchrollen sind es zusammen?`, tokens: [a, '*', b], unit: 'Spruchrollen' }; },
       () => { const d = r(), q = f(); return { text: `Ein Händler verteilt ${d * q} Äpfel gerecht auf ${d} Körbe. Wie viele Äpfel kommen in jeden Korb?`, tokens: [d * q, ':', d], unit: 'Äpfel' }; },
       () => { const p = r(), q = f(); return { text: `Ein Heiltrank kostet ${p} Gold. Du hast ${p * q} Gold. Wie viele Heiltränke kannst du kaufen?`, tokens: [p * q, ':', p], unit: 'Heiltränke' }; },
       () => { const a = r(), b = f(); return { text: `Ein Bauer bringt ${a} Säcke Rüben zum Markt. In jedem Sack sind ${b} Rüben. Wie viele Rüben sind es?`, tokens: [a, '*', b], unit: 'Rüben' }; },
       () => { const d = r(), q = f(); return { text: `${d * q} Pfeile werden gerecht auf ${d} Köcher verteilt. Wie viele Pfeile stecken in jedem Köcher?`, tokens: [d * q, ':', d], unit: 'Pfeile' }; }
     ];
     const L2 = [
-      () => { const n = r(), p = f(), b = ri(10, 90); return { text: `Onar bezahlt ${n} Söldner mit je ${p} Gold. Lee bekommt zusätzlich ${b} Gold. Wie viel Gold zahlt Onar insgesamt?`, tokens: [n, '*', p, '+', b], unit: 'Gold' }; },
+      () => { const n = r(), p = f(), b = ri(10, 90); return { text: `Gerold bezahlt ${n} Wachen mit je ${p} Gold. Der Koch bekommt zusätzlich ${b} Gold. Wie viel Gold zahlt Gerold insgesamt?`, tokens: [n, '*', p, '+', b], unit: 'Gold' }; },
       () => { const n = r(), p = f(), g = n * p + ri(5, 150); return { text: `Du hast ${g} Gold. Du kaufst ${n} Heiltränke zu je ${p} Gold. Wie viel Gold bleibt dir übrig?`, tokens: [g, '-', n, '*', p], unit: 'Gold' }; },
-      () => { const n = r(), q = f() + 2, k = ri(1, q - 1); return { text: `Greg teilt ${n * q} Goldmünzen gerecht unter ${n} Piraten auf. Jeder Pirat gibt davon ${k} Münzen für Grog aus. Wie viele Münzen bleiben jedem Piraten?`, tokens: [n * q, ':', n, '-', k], unit: 'Münzen' }; },
-      () => { const n = r(), a = f(), m = r(), b = f(); return { text: `Im Wald erlegst du ${n} Scavenger mit je ${a} Fleischstücken und ${m} Molerats mit je ${b} Fleischstücken. Wie viele Fleischstücke hast du zusammen?`, tokens: [n, '*', a, '+', m, '*', b], unit: 'Fleischstücke' }; },
+      () => { const n = r(), q = f() + 2, k = ri(1, q - 1); return { text: `Kapitänin Rena teilt ${n * q} Goldmünzen gerecht unter ${n} Piraten auf. Jeder Pirat gibt davon ${k} Münzen für Proviant aus. Wie viele Münzen bleiben jedem Piraten?`, tokens: [n * q, ':', n, '-', k], unit: 'Münzen' }; },
+      () => { const n = r(), a = f(), m = r(), b = f(); return { text: `Im Wald sammelst du ${n} Körbe mit je ${a} Pilzen und ${m} Beutel mit je ${b} Beeren. Wie viele Pilze und Beeren hast du zusammen?`, tokens: [n, '*', a, '+', m, '*', b], unit: '' }; },
       () => { const n = r(), a = f(), k = ri(1, n * a - 1); return { text: `Auf ${n} Regalen liegen je ${a} Pfeile. Du verkaufst ${k} Pfeile. Wie viele Pfeile liegen danach noch auf den Regalen?`, tokens: [n, '*', a, '-', k], unit: 'Pfeile' }; },
       () => { const n = r(), p = f(), fx = ri(5, 40), g = n * p + fx + ri(5, 100); return { text: `Du hast ${g} Gold. Du kaufst ${n} Fackeln zu je ${p} Gold und eine Karte für ${fx} Gold. Wie viel Gold bleibt dir?`, tokens: [g, '-', n, '*', p, '-', fx], unit: 'Gold' }; },
-      () => { const n = r(), p = f(), m = r(), q = f(); return { text: `Bei Matteo kaufst du ${n} Brote zu je ${p} Gold und ${m} Käse zu je ${q} Gold. Wie viel Gold musst du bezahlen?`, tokens: [n, '*', p, '+', m, '*', q], unit: 'Gold' }; },
-      () => { const d = r(), q = f(), b = ri(5, 60); return { text: `${d * q} Banditen teilen sich gerecht auf ${d} Lagerfeuer auf. An das erste Feuer setzen sich zusätzlich ${b} Buddler. Wie viele sitzen jetzt am ersten Feuer?`, tokens: [d * q, ':', d, '+', b], unit: '' }; }
+      () => { const n = r(), p = f(), m = r(), q = f(); return { text: `Bei Mila kaufst du ${n} Brote zu je ${p} Gold und ${m} Käse zu je ${q} Gold. Wie viel Gold musst du bezahlen?`, tokens: [n, '*', p, '+', m, '*', q], unit: 'Gold' }; },
+      () => { const d = r(), q = f(), b = ri(5, 60); return { text: `${d * q} Räuber teilen sich gerecht auf ${d} Lagerfeuer auf. An das erste Feuer setzen sich zusätzlich ${b} Bergleute. Wie viele sitzen jetzt am ersten Feuer?`, tokens: [d * q, ':', d, '+', b], unit: '' }; }
     ];
     return lvl <= 1 ? L1 : L2;
   }
-  const DISTRACT = [d => `Der Weg dorthin dauert ${d} Stunden.`, d => `Es ist ${d} Tage her, dass du Xardas getroffen hast.`, d => `Am Himmel kreisen ${d} Krähen.`, d => `Im Lager brennen ${d} Fackeln.`];
+  const DISTRACT = [d => `Der Weg dorthin dauert ${d} Stunden.`, d => `Es ist ${d} Tage her, dass du Elra getroffen hast.`, d => `Am Himmel kreisen ${d} Krähen.`, d => `Im Lager brennen ${d} Fackeln.`];
 
   function genWord(p, ctx) {
     const lvl = p.level || 1;

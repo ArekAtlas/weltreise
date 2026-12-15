@@ -69,6 +69,7 @@ with sync_playwright() as p:
     page.goto('http://localhost:8765/index.html')
     page.screenshot(path=f'{OUT}/01_titel.png')
     page.click('#b-new')
+    page.wait_for_selector('#i-skip'); page.screenshot(path=f'{OUT}/01b_intro.png'); page.click('#i-skip')
     page.wait_for_selector('.dialog-box')
     page.screenshot(path=f'{OUT}/02_dialog.png')
     page.click('#d-skip')
@@ -196,7 +197,7 @@ with sync_playwright() as p:
     m = b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, device_scale_factor=2, reduced_motion='reduce')
     mp = m.new_page(); mp.on('pageerror', lambda e: errors.append(str(e)))
     mp.goto('http://localhost:8765/index.html'); mp.screenshot(path=f'{OUT}/60_handy_titel.png')
-    mp.click('#b-new'); mp.screenshot(path=f'{OUT}/61_handy_dialog.png'); mp.click('#d-skip')
+    mp.click('#b-new'); mp.click('#i-skip'); mp.screenshot(path=f'{OUT}/61_handy_dialog.png'); mp.click('#d-skip')
     mp.screenshot(path=f'{OUT}/62_handy_aufgabe.png')
     # Kapitel 4 (Punkt vor Strich) direkt öffnen, um Formate auf dem Handy zu sehen
     mp.evaluate('() => { const s = window.__game.state; s.unlocked = 8; }')
@@ -214,7 +215,7 @@ with sync_playwright() as p:
 
     # Tablet
     tctx = b.new_context(viewport={'width': 820, 'height': 1180}, is_mobile=True, has_touch=True, reduced_motion='reduce')
-    tp = tctx.new_page(); tp.goto('http://localhost:8765/index.html'); tp.click('#b-new'); tp.click('#d-skip')
+    tp = tctx.new_page(); tp.goto('http://localhost:8765/index.html'); tp.click('#b-new'); tp.click('#i-skip'); tp.click('#d-skip')
     tp.screenshot(path=f'{OUT}/70_tablet.png')
     b.close()
 srv.terminate()

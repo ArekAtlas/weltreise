@@ -143,13 +143,13 @@
         `<g shape-rendering="crispEdges" fill="#4a3a4a"><rect x="300" y="80" width="40" height="8"/><rect x="276" y="72" width="24" height="8"/><rect x="340" y="72" width="24" height="8"/><rect x="316" y="88" width="8" height="8"/></g>`);
     },
     temple() {
-      return wrap(sky('temple', '#5ab0c8', '#d8f0e0') + sun(300, 70, 30, '#fffad0') + clouds(81, 4, '#ffffff', 70) +
+      return wrap(sky('temple', '#4a3a80', '#d8a0b8') + sun(300, 70, 30, '#fffad0') + clouds(81, 4, '#ffffff', 70) +
         peaks(82, 230, 120, 5, '#6a9a8a') + stepRidge(83, 240, 30, 56, '#4a8a4a') +
         `<g shape-rendering="crispEdges">${[0, 1, 2, 3].map(k => `<rect x="${380 + k * 32}" y="${296 - k * 32}" width="${440 - k * 64}" height="32" fill="${k % 2 ? '#a8a088' : '#b8b098'}"/>`).join('')}
          <rect x="536" y="136" width="128" height="40" fill="#a8a088"/><rect x="520" y="128" width="160" height="8" fill="#8a826a"/>
          ${[548, 588, 628].map(x => `<rect x="${x}" y="176" width="16" height="24" fill="#8a826a"/>`).join('')}
-         <rect x="576" y="232" width="48" height="96" fill="#5af0d0"/><rect x="584" y="240" width="32" height="88" fill="#bffff0"/></g>
-         <circle cx="600" cy="280" r="130" fill="#7af0e0" opacity=".18"/>` +
+         <rect class="flicker" x="576" y="232" width="48" height="96" fill="#a050ff"/><rect x="584" y="240" width="32" height="88" fill="#e0b8ff"/></g>
+         <circle class="pulse-glow" cx="600" cy="280" r="130" fill="#b070ff" opacity=".22"/>` +
         (() => { const r = seeded(84); let s = ''; for (let i = 0; i < 22; i++) s += `<rect class="mote" x="${q(460 + r() * 280, 4)}" y="${q(150 + r() * 170, 4)}" width="4" height="4" fill="#e0fff8"/>`; return s; })() +
         pines(85, 10, 320, 350, '#2a7a3a') + `<g shape-rendering="crispEdges">${Array.from({ length: 10 }, (_, i) => `<rect x="${i * 130 - 20}" y="${330 - (i % 3) * 8}" width="90" height="40" fill="#3a8a3a"/>`).join('')}</g>`);
     },
@@ -188,7 +188,8 @@
   const RANK_OUTFIT = ['rags', 'farmer', 'apprentice', 'bandit', 'pirate', 'merc', 'mercHeavy', 'dragon'];
   const ITEM_OUTFIT = { leder: 'leather', piratenruestung: 'pirate', soeldnerruestung: 'mercHeavy', drachenruestung: 'dragon', paladinruestung: 'paladin', magierrobe: 'mage' };
   const SKIN = '#e0a878', SKIN_D = '#c08458', HAIR = '#4a3020';
-  function heroRects(outfit, weapon) {
+  const ROBES = ['mage', 'wizard', 'dress'];
+  function heroRects(outfit, weapon, look) {
     const R = []; const r = (x, y, w, h, c) => R.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`);
     const O = {
       rags: { body: '#8a7d68', dark: '#6a5e4c', sleeve: SKIN, pants: '#5e4e3a', boots: '#4a3a2a', belt: '#b89a62' },
@@ -201,12 +202,20 @@
       mercHeavy: { body: '#8a909c', dark: '#5a606c', sleeve: '#9aa0aa', pants: '#6a707a', boots: '#3a3e46', belt: '#4a2a1a', plate: '#b8bec8' },
       dragon: { body: '#7a2a1e', dark: '#4a1610', sleeve: '#6a2418', pants: '#5a2018', boots: '#2a0e08', belt: '#d8a840', plate: '#8a3424', gold: '#e8b848', cape: '#5a1410' },
       paladin: { body: '#c8ccd6', dark: '#8a909c', sleeve: '#b8bcc6', pants: '#a8acb6', boots: '#6a707a', belt: '#d8a840', plate: '#eef0f6', gold: '#e8c050', cape: '#2a4a9a' },
-      mage: { body: '#2a3a8a', dark: '#1a2660', sleeve: '#2a3a8a', pants: '#2a3a8a', boots: '#1a1a2a', belt: '#e0b848', gold: '#e8c050' }
-    }[outfit];
+      mage: { body: '#2a3a8a', dark: '#1a2660', sleeve: '#2a3a8a', pants: '#2a3a8a', boots: '#1a1a2a', belt: '#e0b848', gold: '#e8c050' },
+      wizard: { body: '#6a3a9a', dark: '#4a2470', sleeve: '#6a3a9a', pants: '#6a3a9a', boots: '#2a1a3a', belt: '#e0b848', gold: '#e8c050' },
+      dress: { body: '#3a8a5a', dark: '#2a6a42', sleeve: '#3a8a5a', pants: '#3a8a5a', boots: '#4a3020', belt: '#7a5232', gold: '#3a8a5a' },
+      smith: { body: '#8a6a4a', dark: '#6a4e34', sleeve: '#d89a6a', pants: '#4a3a2a', boots: '#2a1a10', belt: '#3a2614' },
+      guard: { body: '#8a909c', dark: '#5a606c', sleeve: '#9aa0aa', pants: '#5a606c', boots: '#2e3036', belt: '#5a3a1a', plate: '#b8bec8' },
+      captain: { body: '#9a2a2a', dark: '#6a1a1a', sleeve: '#9a2a2a', pants: '#3a2a22', boots: '#1e1610', belt: '#e0b848' },
+      ranger: { body: '#3a6a3a', dark: '#2a4a2a', sleeve: '#4a5a32', pants: '#5a4a32', boots: '#3a2a1a', belt: '#6a4a2a' },
+      shadow: { body: '#2a2234', dark: '#14101c', sleeve: '#2a2234', pants: '#1e1a28', boots: '#0e0a14', belt: '#a050ff', plate: '#3a3048', gold: '#a050ff', cape: '#3a1050' }
+    }[outfit] || {};
     r(5, 32, 14, 1, 'rgba(0,0,0,.28)'); r(7, 33, 10, 1, 'rgba(0,0,0,.18)');
     if (O.cape) { r(6, 12, 12, 19, O.cape); r(5, 28, 14, 3, O.cape); }
     // Beine und Stiefel
-    if (outfit !== 'mage') {
+    const robe = ROBES.includes(outfit);
+    if (!robe) {
       r(8, 22, 3, 8, O.pants); r(13, 22, 3, 8, O.pants); r(10, 22, 1, 8, O.dark); r(15, 22, 1, 8, O.dark);
       r(7, 29, 4, 3, O.boots); r(13, 29, 4, 3, O.boots);
       if (outfit === 'rags') { r(8, 28, 3, 1, '#7a6a50'); r(13, 28, 3, 1, '#7a6a50'); }
@@ -215,9 +224,10 @@
     // Arme
     r(5, 12, 2, 8, O.sleeve); r(17, 12, 2, 8, O.sleeve);
     if (outfit === 'mercHeavy') for (let y = 13; y < 20; y++) { r(5 + (y % 2), y, 1, 1, '#6a707a'); r(17 + (y % 2), y, 1, 1, '#6a707a'); }
-    r(5, 20, 2, 2, ['mercHeavy', 'dragon', 'paladin'].includes(outfit) ? O.dark : SKIN); r(17, 20, 2, 2, ['mercHeavy', 'dragon', 'paladin'].includes(outfit) ? O.dark : SKIN);
+    const sk = (look && look.skin) || SKIN, glove = ['mercHeavy', 'dragon', 'paladin', 'guard', 'shadow'].includes(outfit);
+    r(5, 20, 2, 2, glove ? O.dark : sk); r(17, 20, 2, 2, glove ? O.dark : sk);
     // Körper
-    if (outfit === 'mage') {
+    if (robe) {
       r(7, 12, 10, 10, O.body); r(6, 22, 12, 9, O.body); r(6, 30, 12, 1, O.dark); r(11, 12, 2, 19, O.gold); r(7, 20, 10, 1, O.belt);
       r(4, 12, 3, 9, O.body); r(17, 12, 3, 9, O.body); r(4, 20, 3, 1, O.gold); r(17, 20, 3, 1, O.gold);
       r(8, 31, 3, 1, O.boots); r(13, 31, 3, 1, O.boots);
@@ -239,12 +249,23 @@
         r(7, 12, 10, 1, O.gold); r(11, 14, 2, 2, O.gold);
         r(2, 9, 6, 4, O.plate); r(16, 9, 6, 4, O.plate); r(2, 12, 6, 1, O.gold); r(16, 12, 6, 1, O.gold); r(2, 8, 1, 1, O.gold); r(21, 8, 1, 1, O.gold); r(3, 7, 1, 1, O.gold); r(20, 7, 1, 1, O.gold);
         break;
+      case 'dress': r(9, 14, 6, 13, '#f0ece0'); r(9, 14, 6, 1, '#d8d0c0'); r(11, 12, 2, 2, '#f0ece0'); break;
+      case 'smith': r(8, 14, 8, 11, '#5a3a22'); r(8, 14, 8, 1, '#3a2614'); r(10, 17, 4, 2, '#7a5232'); break;
+      case 'guard': r(9, 13, 6, 10, '#2a4a9a'); r(11, 15, 2, 4, '#e8c050'); r(10, 16, 4, 1, '#e8c050'); r(3, 10, 5, 4, O.plate); r(16, 10, 5, 4, O.plate); r(3, 13, 5, 1, O.dark); r(16, 13, 5, 1, O.dark); break;
+      case 'captain': r(11, 12, 2, 5, '#f0e8d8'); r(7, 12, 1, 14, O.belt); r(16, 12, 1, 14, O.belt); r(6, 20, 1, 6, O.body); r(17, 20, 1, 6, O.body); r(7, 19, 10, 2, '#2a1a12'); r(11, 19, 2, 2, '#e8c050'); break;
+      case 'ranger': for (let i = 0; i < 8; i++) r(8 + i, 12 + i, 1, 1, '#6a4a2a'); r(5, 11, 3, 3, '#2e5a2e'); r(16, 11, 3, 3, '#2e5a2e'); r(4, 13, 2, 8, '#8a5a30'); break;
+      case 'shadow':
+        r(8, 13, 8, 7, O.plate); r(7, 12, 10, 1, O.gold); r(11, 14, 2, 3, O.gold); r(10, 15, 4, 1, O.gold);
+        r(2, 9, 6, 4, O.plate); r(16, 9, 6, 4, O.plate); r(2, 12, 6, 1, O.gold); r(16, 12, 6, 1, O.gold); r(2, 7, 1, 2, '#d8d0e8'); r(21, 7, 1, 2, '#d8d0e8'); r(4, 8, 1, 1, '#d8d0e8'); r(19, 8, 1, 1, '#d8d0e8');
+        break;
       case 'paladin':
         r(9, 12, 6, 12, '#f2eee2'); r(11, 15, 2, 4, O.gold); r(10, 16, 4, 2, O.gold); r(9, 23, 6, 1, O.gold);
         r(3, 10, 5, 4, O.plate); r(16, 10, 5, 4, O.plate); r(3, 13, 5, 1, O.dark); r(16, 13, 5, 1, O.dark); r(4, 10, 2, 1, '#ffffff'); r(17, 10, 2, 1, '#ffffff');
         break;
     }
     // Kopf
+    if (look) headLook(r, R, look);
+    else {
     r(10, 10, 4, 2, SKIN);
     r(9, 3, 6, 7, SKIN); r(9, 9, 6, 1, SKIN_D);
     r(10, 6, 1, 1, '#2a1a10'); r(13, 6, 1, 1, '#2a1a10'); r(11, 8, 2, 1, '#9a5a3a');
@@ -256,15 +277,68 @@
     else if (outfit === 'dragon') { r(9, 2, 6, 2, HAIR); r(8, 3, 1, 4, HAIR); r(15, 3, 1, 4, HAIR); r(9, 4, 6, 1, O.gold); r(11, 3, 2, 1, '#e8b848'); r(10, 9, 4, 1, '#6a4028'); }
     else if (outfit === 'bandit') { r(9, 2, 6, 2, HAIR); r(8, 3, 1, 4, HAIR); r(15, 3, 1, 4, HAIR); r(9, 8, 6, 3, '#8a3a2a'); }
     else { r(9, 2, 6, 2, HAIR); r(8, 3, 1, 4, HAIR); r(15, 3, 1, 4, HAIR); if (outfit === 'rags') r(10, 9, 4, 1, '#8a6a4a'); }
-    // Waffe in der rechten Hand
+    }
+    // Waffe in der rechten Hand (eigene Gruppe, damit sie beim Angriff schwingt)
+    R.push('<g class="weapon" style="transform-origin:18px 21px">');
     switch (weapon) {
+      case 'hammer': r(18, 10, 1, 13, '#6a4626'); r(16, 6, 5, 4, '#6a6e78'); r(16, 6, 5, 1, '#9aa0aa'); break;
+      case 'bow': r(20, 5, 1, 2, '#8a5a30'); r(21, 7, 1, 12, '#8a5a30'); r(20, 19, 1, 2, '#8a5a30'); r(19, 6, 1, 14, '#e8e0d0'); break;
+      case 'shadowblade': R.push('<rect x="15" y="0" width="7" height="21" fill="#c070ff" opacity=".2"/>'); r(17, 2, 2, 17, '#7a3ab8'); r(18, 3, 1, 15, '#e8b8ff'); r(17, 1, 1, 1, '#7a3ab8'); r(15, 19, 6, 1, '#2a2234'); r(17, 20, 2, 3, '#14101c'); break;
       case 'ast': r(18, 9, 1, 14, '#6a4626'); r(19, 12, 1, 1, '#6a4626'); r(17, 15, 1, 1, '#6a4626'); r(18, 8, 2, 1, '#7a5630'); break;
       case 'rostschwert': r(18, 8, 1, 11, '#a8a090'); r(18, 11, 1, 1, '#b0581e'); r(18, 15, 1, 1, '#b0581e'); r(16, 19, 5, 1, '#5a4a3a'); r(18, 20, 1, 3, '#3a2614'); break;
       case 'langschwert': r(18, 3, 1, 16, '#e4e8f0'); r(19, 5, 1, 13, '#a8b0bc'); r(18, 2, 1, 1, '#c8ccd4'); r(16, 19, 5, 1, '#d8a840'); r(18, 20, 1, 3, '#3a2614'); r(18, 23, 1, 1, '#d8a840'); break;
       case 'erzschwert': R.push('<rect x="15" y="0" width="7" height="21" fill="#8ad0ff" opacity=".18"/>'); r(17, 2, 2, 17, '#5a9ae0'); r(18, 3, 1, 15, '#d4f0ff'); r(17, 1, 1, 1, '#5a9ae0'); r(15, 19, 6, 1, '#3a3e4a'); r(17, 20, 2, 3, '#22242a'); break;
     }
-    if (!weapon && outfit === 'mage') { r(19, 4, 1, 20, '#6a4626'); r(18, 2, 3, 3, '#8ad0ff'); r(19, 3, 1, 1, '#ffffff'); }
+    if (!weapon && (outfit === 'mage' || outfit === 'wizard')) { const g = (look && look.staffGem) || '#8ad0ff'; r(19, 4, 1, 20, '#6a4626'); R.push(`<rect x="16" y="0" width="7" height="7" fill="${g}" opacity=".25"/>`); r(18, 2, 3, 3, g); r(19, 3, 1, 1, '#ffffff'); }
+    R.push('</g>');
     return R.join('');
+  }
+
+  function headLook(r, R, L) {
+    const sk = L.skin || SKIN, hc = L.hairColor || HAIR, bc = L.beardColor || hc, hat = L.hatColor || '#3a2a4a';
+    r(10, 10, 4, 2, sk); r(9, 3, 6, 7, sk); r(9, 9, 6, 1, 'rgba(0,0,0,.12)');
+    const eye = L.glow || '#2a1a10';
+    if (L.glow) R.push(`<rect x="9" y="5" width="6" height="3" fill="${L.glow}" opacity=".3"/>`);
+    r(10, 6, 1, 1, eye); r(13, 6, 1, 1, eye); r(11, 8, 2, 1, '#8a4a3a');
+    if (L.hair === 'short' || L.hair === 'bun') { r(9, 2, 6, 2, hc); r(8, 3, 1, 4, hc); r(15, 3, 1, 4, hc); }
+    if (L.hair === 'long') { r(9, 2, 6, 2, hc); r(8, 3, 1, 10, hc); r(15, 3, 1, 10, hc); r(7, 6, 1, 7, hc); r(16, 6, 1, 7, hc); }
+    if (L.hair === 'bun') { r(10, 0, 4, 2, hc); r(11, -1, 2, 1, hc); }
+    if (L.beard === true) { r(9, 8, 6, 3, bc); r(10, 11, 4, 1, bc); r(11, 8, 2, 1, '#5a2a1a'); }
+    if (L.beard === 'moustache') { r(10, 8, 4, 1, bc); r(9, 9, 1, 1, bc); r(14, 9, 1, 1, bc); }
+    if (L.eyepatch) { r(8, 4, 8, 1, '#1a1a1a'); r(9, 5, 2, 2, '#1a1a1a'); }
+    if (L.hat === 'wizard') { r(6, 2, 12, 1, hat); r(8, 1, 8, 1, hat); r(9, 0, 6, 1, hat); r(10, -1, 4, 1, hat); r(11, -3, 3, 2, hat); r(13, -4, 2, 1, hat); r(11, 0, 1, 1, '#e8c050'); r(13, -2, 1, 1, '#e8c050'); }
+    if (L.hat === 'tricorn') { r(6, 1, 12, 2, '#2a1a1a'); r(8, 0, 8, 1, '#2a1a1a'); r(6, 2, 12, 1, '#e8c050'); r(15, -2, 1, 3, '#f0e8d8'); r(16, -3, 1, 2, '#f0e8d8'); }
+    if (L.hat === 'hood') { r(8, 2, 8, 2, hat); r(8, 3, 1, 8, hat); r(15, 3, 1, 8, hat); r(9, 1, 6, 1, hat); r(10, 0, 4, 1, hat); }
+    if (L.hat === 'horns') { r(9, 2, 6, 2, '#2a2234'); r(8, 3, 1, 5, '#2a2234'); r(15, 3, 1, 5, '#2a2234'); const h = '#e8e0c8'; r(8, 1, 1, 2, h); r(7, 0, 1, 1, h); r(6, -2, 1, 2, h); r(15, 1, 1, 2, h); r(16, 0, 1, 1, h); r(17, -2, 1, 2, h); }
+  }
+  const NPCS = {
+    elra: { outfit: 'wizard', look: { hair: 'long', hairColor: '#e8e8f0', hat: 'wizard', hatColor: '#6a3a9a', staffGem: '#d090ff' } },
+    brandt: { outfit: 'smith', weapon: 'hammer', look: { hair: 'bald', beard: true, beardColor: '#b0582a', skin: '#d89a6a' } },
+    mila: { outfit: 'dress', look: { hair: 'bun', hairColor: '#c8782a' } },
+    gerold: { outfit: 'guard', weapon: 'langschwert', look: { hair: 'short', hairColor: '#9a9a9a', beard: 'moustache', beardColor: '#a0a0a0' } },
+    rena: { outfit: 'captain', weapon: 'langschwert', look: { hair: 'long', hairColor: '#3a2014', hat: 'tricorn', skin: '#c88a5a' } },
+    krell: { outfit: 'bandit', weapon: 'rostschwert', look: { hair: 'short', hairColor: '#1a1a1a', beard: true, beardColor: '#2a2a2a', eyepatch: true } },
+    finn: { outfit: 'ranger', weapon: 'bow', look: { hair: 'short', hairColor: '#d8b048', hat: 'hood', hatColor: '#2e5a2e' } },
+    morvak: { outfit: 'shadow', weapon: 'shadowblade', look: { hair: 'none', hat: 'horns', glow: '#e070ff', skin: '#9a96b0' } }
+  };
+  function npc(kind, size, portrait) {
+    const n = NPCS[kind]; if (!n) return '';
+    const vb = portrait ? '4 -5 16 16' : '0 -6 24 40';
+    return `<svg class="npc pixel npc-${kind}" viewBox="${vb}" width="${size || 120}" shape-rendering="crispEdges" aria-hidden="true">${heroRects(n.outfit, n.weapon, n.look)}</svg>`;
+  }
+  // Edelstein der Sonnenkrone
+  function gem(i, color, active, size) {
+    const s = size || 36, c = active ? color : '#4a4038', rows = [[3, 1, 6], [2, 2, 8], [1, 3, 10], [1, 4, 10], [2, 5, 8], [3, 6, 6], [4, 7, 4], [5, 8, 2]];
+    return `<svg class="rune gem ${active ? 'on' : 'off'}" width="${s}" height="${s}" viewBox="0 0 12 10" shape-rendering="crispEdges" aria-hidden="true">${rows.map(([x, y, w]) => `<rect x="${x}" y="${y}" width="${w}" height="1" fill="${c}"/>`).join('')}
+      <rect x="6" y="2" width="4" height="5" fill="#000" opacity=".22"/><rect x="3" y="2" width="2" height="1" fill="#fff" opacity="${active ? .85 : .15}"/><rect x="2" y="3" width="1" height="1" fill="#fff" opacity="${active ? .6 : .1}"/></svg>`;
+  }
+  function crown(size, gems) {
+    const G = '#f0c040', D = '#b8861a', cols = ['#e8364a', '#3a7ae8', '#2ec46a', '#f0b42a', '#a85ae8'];
+    const R = []; const r = (x, y, w, h, c) => R.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`);
+    r(1, 8, 20, 5, G); r(1, 12, 20, 1, D); [[1, 2], [5, 4], [10, 0], [15, 4], [19, 2]].forEach(([x, y]) => { r(x, y, 2, 8 - y, G); r(x, y - 1, 2, 1, '#fff0a0'); });
+    r(3, 5, 2, 3, G); r(7, 4, 3, 4, G); r(12, 4, 3, 4, G); r(17, 5, 2, 3, G);
+    [3, 7, 10, 13, 17].forEach((x, i) => { const on = !gems || gems[i]; r(x, 9, 2, 2, on ? cols[i] : '#5a4010'); if (on) r(x, 9, 1, 1, '#ffffff'); });
+    return `<svg class="crown pixel" viewBox="0 -1 22 14" width="${size || 120}" shape-rendering="crispEdges" aria-hidden="true">${R.join('')}</svg>`;
   }
   function hero(equipped, size, rank) {
     const armor = equipped && equipped.armor;
@@ -324,9 +398,9 @@
       ${[[600, 160], [640, 140], [700, 150], [740, 190], [620, 260]].map(([x, y]) => `<path d="M${x - 16} ${y + 12} L${x} ${y - 14} L${x + 16} ${y + 12}Z" fill="#8a7a5a" stroke="#5a4a30" stroke-width="1.5"/>`).join('')}
       ${[[120, 180], [150, 210], [220, 230], [260, 190], [90, 240], [200, 90], [250, 110]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="#6a7a42" stroke="#4a5a2a"/>`).join('')}
       ${[[470, 500], [560, 540], [360, 520]].map(([x, y]) => `<path d="M${x} ${y} l6 -14 l6 14z" fill="#6a7a42"/>`).join('')}
-      <text x="470" y="590" class="map-region">Khorinis</text>
-      <text x="670" y="92" class="map-region">Minental</text>
-      <text x="190" y="40" class="map-region">Jharkendar</text>
+      <text x="470" y="590" class="map-region">Talmark</text>
+      <text x="670" y="92" class="map-region">Dunkeltal</text>
+      <text x="190" y="40" class="map-region">Nebelküste</text>
       <path d="${path}" fill="none" stroke="#6a3a1a" stroke-width="3" stroke-dasharray="8 7" opacity=".7"/>
       ${nodes}
       <g transform="translate(730 520)" opacity=".75"><circle r="34" fill="none" stroke="#6a5030" stroke-width="2"/><path d="M0 -40 L6 0 L0 40 L-6 0Z" fill="#6a5030"/><path d="M-40 0 L0 -5 L40 0 L0 5Z" fill="#6a5030" opacity=".6"/><text y="-44" text-anchor="middle" font-size="14" fill="#4a3018" font-family="Cinzel, serif">N</text></g>
@@ -356,5 +430,5 @@
   function enemyFor(scene, n) { const l = SCENE_ENEMIES[scene] || ['rat']; return l[n % l.length]; }
   function enemyName(kind) { return (ENEMIES[kind] || ENEMIES.rat).name; }
 
-  root.ART = { scene: k => (SCENES[k] || SCENES.title)(), sigil, hero, itemIcon, rune, worldMap, enemy, enemyFor, enemyName };
+  root.ART = { scene: k => (SCENES[k] || SCENES.title)(), sigil, hero, itemIcon, rune: gem, worldMap, enemy, enemyFor, enemyName, npc, gem, crown };
 })(typeof self !== 'undefined' ? self : this);
