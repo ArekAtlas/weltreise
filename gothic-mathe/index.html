@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gothic II – Das Geheimnis der verlorenen Runen</title>
+<meta name="description" content="Ein Rechen-Rollenspiel: Einmaleins, Teilen und Punkt vor Strich für Grundschulkinder.">
+<meta name="theme-color" content="#120d09">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cinzel@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cinzel@5/800.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/alegreya-sans@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/alegreya-sans@5/700.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="no-chrome">
+<div id="backdrop" aria-hidden="true"></div>
+<div id="app">
+  <div class="topbar chrome">
+  <header id="hud">
+    <button id="hud-home" class="hud-rank" aria-label="Zur Weltkarte">
+      <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><path d="M20 3 L35 10 V20 C35 29 28 35 20 38 C12 35 5 29 5 20 V10 Z" fill="#3a2a18" stroke="#d8b062" stroke-width="2"/><path d="M13 22 l7 -11 l7 11 l-7 7z" fill="#d8b062"/></svg>
+      <span><small>Rang</small><b id="hud-rank">Sträfling</b></span>
+    </button>
+    <div class="hud-xp">
+      <div class="hud-xp-top"><span id="hud-xp">0 XP</span><span id="hud-xplabel"></span></div>
+      <div class="xpbar"><div id="hud-xpbar"></div></div>
+    </div>
+    <div class="hud-gold" title="Gold"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#e0b44a" stroke="#7a5a1a" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="none" stroke="#9a7428" stroke-width="1.5"/></svg><b id="hud-gold">0</b></div>
+    <div id="hud-runes" class="hud-runes"></div>
+  </header>
+  <nav id="nav" class="chrome" aria-label="Menü">
+    <button data-view="map"><svg viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Karte</span></button>
+    <button data-view="char"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c1-5 4-8 8-8s7 3 8 8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Held</span></button>
+    <button data-view="inv"><svg viewBox="0 0 24 24"><path d="M6 8h12l-1 13H7z M9 8V5a3 3 0 0 1 6 0v3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Inventar</span></button>
+    <button data-view="quest"><svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z M8 9h8 M8 13h8 M8 17h5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Questbuch</span></button>
+    <button data-view="shop"><svg viewBox="0 0 24 24"><circle cx="9" cy="14" r="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="16" cy="9" r="5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Händler</span></button>
+    <button data-view="train"><svg viewBox="0 0 24 24"><path d="M4 20L16 8 M14 4l6 6 M13 5l6 6 M4 20l3-1-2-2z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Training</span></button>
+    <button data-view="parents"><svg viewBox="0 0 24 24"><path d="M4 20V10 M10 20V4 M16 20v-7 M22 20H2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Eltern</span></button>
+  </nav>
+  </div>
+  <main id="view"></main>
+</div>
+<div id="overlay"></div>
+<div id="toasts" aria-live="polite"></div>
+<noscript><p style="color:#fff;padding:2rem">Bitte JavaScript aktivieren, um das Spiel zu spielen.</p></noscript>
+<script src="js/mathgen.js"></script>
+<script src="js/content.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/art.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
