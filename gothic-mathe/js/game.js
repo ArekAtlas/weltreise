@@ -90,6 +90,7 @@
     const [sp, line] = rk.line;
     modal(`<div class="rays"></div>
       <div class="rankup-inner">
+        <div class="sparkles">${Array.from({ length: 12 }, (_, i) => `<i style="left:${8 + (i * 37) % 84}%;top:${10 + (i * 53) % 70}%;animation-delay:${(i % 6) * .25}s"></i>`).join('')}</div>
         <div class="rankup-sigil">${A.hero({ weapon: S.equipped.weapon }, 120, idx)}</div>
         <div class="eyebrow">Rangaufstieg</div>
         <h2 class="rank-title">${esc(rk.name)}</h2>
@@ -130,6 +131,13 @@
         <div class="map-wrap">${A.worldMap(C.CHAPTERS, S.chapters, S.unlocked)}</div>
         <p class="hint-line">Tippe auf einen Ort, um das Kapitel zu starten. Abgeschlossene Orte kannst du jederzeit noch einmal spielen.</p>
       </div>`, 'map');
+    const cur = $('.map-node.current', n), wrap = $('.map-wrap', n);
+    if (cur && wrap) requestAnimationFrame(() => {
+      const r = cur.getBoundingClientRect(), w = wrap.getBoundingClientRect();
+      const mh = el(`<div class="map-hero">${A.hero(S.equipped, 40, E.rankIndex(S))}</div>`);
+      mh.style.left = (r.left - w.left + r.width / 2 - 20) + 'px'; mh.style.top = (r.top - w.top - 52) + 'px';
+      wrap.appendChild(mh);
+    });
     $$('.map-node', n).forEach(g => {
       const go = () => openChapter(+g.dataset.ch);
       g.addEventListener('click', go);
@@ -181,7 +189,7 @@
     const pips = ch.plan.map((_, k) => `<span class="pip ${k < st.slot ? 'done' : (k === st.slot ? 'now' : '')}"></span>`).join('');
     const bossHp = ch.boss ? ch.bossHp - st.slot * ch.bossHit : 0;
     const n = show(`<div class="chapter-screen ${ch.boss ? 'boss-mode' : ''}">
-      <div class="scene-banner">${A.scene(ch.scene)}<div class="scene-hero">${A.hero(S.equipped, 74, E.rankIndex(S))}</div><div class="scene-title"><span>Kapitel ${i + 1} · ${esc(ch.topic)}</span>${esc(ch.title)}</div></div>
+      <div class="scene-banner">${A.scene(ch.scene)}<div class="scene-hero">${A.hero(S.equipped, 74, E.rankIndex(S))}</div>${ch.boss ? '' : `<div class="scene-enemy enter">${A.enemy(A.enemyFor(ch.scene, st.slot), 84)}<div class="enemy-name">${esc(A.enemyName(A.enemyFor(ch.scene, st.slot)))}</div></div>`}<div class="scene-title"><span>Kapitel ${i + 1} · ${esc(ch.topic)}</span>${esc(ch.title)}</div></div>
       ${ch.boss ? bossPanel(bossHp, ch.bossHp) : ''}
       <div class="progress-row"><div class="pips">${pips}</div><div class="count">${ch.boss ? `Treffer ${st.slot} von ${N}` : `Aufgabe ${st.slot + 1} von ${N}`}</div></div>
       <div id="task-host"></div>
@@ -190,10 +198,11 @@
     $('#b-leave', n).onclick = mapScreen;
     mountTask($('#task-host', n), st.task, {
       mode: ch.boss ? 'boss' : 'story',
-      onWrong: () => { if (ch.boss) bossAttack(n); },
+      onWrong: () => { if (ch.boss) bossAttack(n); else enemyLunge(n); },
       onSolved: (res) => {
         st.slot++; st.task = null; save(); updateHud();
-        if (ch.boss) bossHit(n, ch.bossHp - st.slot * ch.bossHit, ch.bossHp);
+        if (ch.boss) { magicBolt(n); setTimeout(() => bossHit(n, ch.bossHp - st.slot * ch.bossHit, ch.bossHp), 450); }
+        else heroAttack(n);
       },
       onNext: (res) => {
         const go = () => playChapter(i);
@@ -213,6 +222,65 @@
       <div class="fighter boss-side">${A.sigil('raven', 84, 'boss')}<div class="fname">Raven</div><div class="bolt"></div></div>
     </div>`;
   }
+
+  /* ---------- Bewegung & Effekte ---------- */
+  const calm = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function burst(container, x, y, colors, count, spread) {
+    if (calm()) return;
+    for (let i = 0; i < count; i++) {
+      const p = el(`<i class="px" style="left:${x}px;top:${y}px;background:${colors[i % colors.length]}"></i>`);
+      container.appendChild(p);
+      const a = Math.random() * Math.PI * 2, d = spread * (.5 + Math.random() * .7);
+      p.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d - 20}px)`, opacity: 0 }], { duration: 700 + Math.random() * 400, easing: 'steps(8)' }).onfinish = () => p.remove();
+    }
+  }
+  function heroAttack(n) {
+    const hero = $('.scene-hero', n), enemy = $('.scene-enemy', n), banner = $('.scene-banner', n);
+    if (!hero || !enemy) return;
+    const hb = hero.getBoundingClientRect(), eb = enemy.getBoundingClientRect(), bb = banner.getBoundingClientRect();
+    const dx = Math.max(40, eb.left - hb.right + 8);
+    const finish = () => {
+      enemy.classList.add('defeated');
+      const cx = eb.left - bb.left + eb.width / 2, cy = eb.top - bb.top + eb.height / 2;
+      const slash = el(`<i class="slash" style="left:${cx - 40}px;top:${cy - 40}px"></i>`); banner.appendChild(slash); setTimeout(() => slash.remove(), 500);
+      burst(banner, cx, cy, ['#ffffff', '#ffe08a', '#c8c8c8', '#ff9a5a'], 16, 70);
+    };
+    if (calm()) { finish(); return; }
+    hero.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${dx * .45}px,-26px)` }, { transform: `translate(${dx}px,0)` }, { transform: `translate(${dx}px,0)` }, { transform: 'translate(0,0)' }],
+      { duration: 1000, easing: 'steps(10)' });
+    setTimeout(finish, 450);
+  }
+  function enemyLunge(n) {
+    const hero = $('.scene-hero', n), enemy = $('.scene-enemy', n);
+    if (!hero || !enemy || calm()) return;
+    enemy.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-60px)' }, { transform: 'translateX(0)' }], { duration: 500, easing: 'steps(5)' });
+    setTimeout(() => { hero.classList.remove('block'); void hero.offsetWidth; hero.classList.add('block'); }, 220);
+  }
+  function magicBolt(n) {
+    const a = $('.hero-side', n), b = $('.boss-side', n);
+    if (!a || !b || calm()) return;
+    const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+    const color = C.RUNES[Math.floor(Math.random() * 5)].color;
+    const bolt = el(`<i class="bolt-fx" style="left:${ra.left + ra.width / 2}px;top:${ra.top + ra.height / 2}px;background:${color};box-shadow:0 0 14px ${color}"></i>`);
+    document.body.appendChild(bolt);
+    bolt.animate([{ transform: 'translate(0,0) scale(.6)' }, { transform: `translate(${rb.left - ra.left}px,${rb.top - ra.top - 20}px) scale(1.4)` }], { duration: 450, easing: 'steps(9)' }).onfinish = () => {
+      bolt.remove();
+      burst(document.body, rb.left + rb.width / 2 + window.scrollX, rb.top + rb.height / 2 + window.scrollY, [color, '#ffffff'], 18, 80);
+    };
+  }
+  function flyCoins(fromEl, count) {
+    const target = $('#hud-gold'); if (!fromEl || !target || calm()) return;
+    const f = fromEl.getBoundingClientRect(), t = target.getBoundingClientRect();
+    for (let i = 0; i < count; i++) {
+      const c = el(`<i class="coin-fx" style="left:${f.left + f.width / 2 + (Math.random() - .5) * 120}px;top:${f.top + 40}px"></i>`);
+      document.body.appendChild(c);
+      const dx = t.left - parseFloat(c.style.left), dy = t.top - parseFloat(c.style.top);
+      c.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${dx * .3}px,${dy * .3 - 60}px)` }, { transform: `translate(${dx}px,${dy}px)` }], { duration: 800 + i * 90, easing: 'steps(12)' }).onfinish = () => {
+        c.remove(); target.classList.remove('bump'); void target.offsetWidth; target.classList.add('bump');
+      };
+    }
+  }
+
   function bossHit(n, hp, max) {
     const side = $('.boss-side', n); if (!side) return;
     side.classList.remove('hit'); void side.offsetWidth; side.classList.add('hit');
@@ -471,6 +539,7 @@
       if (opts.onSolved) opts.onSolved(res);
       render();
       floatGain(`+${res.xp + (res.bonus || 0)} XP`, card);
+      flyCoins(card, Math.min(8, 3 + Math.round(res.gold / 4)));
     }
 
     function submit() {

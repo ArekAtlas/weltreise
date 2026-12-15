@@ -18,7 +18,10 @@
       <radialGradient id="glow-${id}"><stop offset="0" stop-color="#ffcf6a" stop-opacity=".9"/><stop offset="1" stop-color="#ffcf6a" stop-opacity="0"/></radialGradient></defs>
       <rect width="1200" height="360" fill="url(#sky-${id})"/>`;
   }
-  function wrap(inner, cls) { return `<svg class="${cls || 'scene'}" viewBox="0 0 1200 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${inner}</svg>`; }
+  function birds() {
+    return [[60, 0, 22], [96, 7, 27], [40, 13, 31]].map(([y, d, dur]) => `<g class="bird" style="animation-delay:-${d}s;animation-duration:${dur}s"><g class="wing" fill="#3a3040" shape-rendering="crispEdges"><rect x="0" y="${y}" width="6" height="3"/><rect x="6" y="${y + 3}" width="6" height="3"/><rect x="12" y="${y}" width="6" height="3"/></g></g>`).join('');
+  }
+  function wrap(inner, cls) { return `<svg class="${cls || 'scene'}" viewBox="0 0 1200 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${inner}${birds()}</svg>`; }
 
   /* ---------- Landschaften im Pixel-Stil, hell und freundlich ---------- */
   const q = (v, s) => Math.round(v / s) * s;
@@ -43,7 +46,7 @@
     const r = seeded(seed); let s = '';
     for (let i = 0; i < n; i++) {
       const x = q(r() * 1150, 8), y = q(20 + r() * maxY, 8), w = q(60 + r() * 90, 8);
-      s += `<g fill="${color}" shape-rendering="crispEdges" opacity=".9"><rect x="${x}" y="${y}" width="${w}" height="16"/><rect x="${x + 16}" y="${y - 8}" width="${w - 40}" height="8"/><rect x="${x + 32}" y="${y - 16}" width="${Math.max(16, w - 80)}" height="8"/></g>`;
+      s += `<g class="cloud" style="animation-duration:${(50 + r() * 60).toFixed(0)}s;animation-delay:-${(r() * 60).toFixed(0)}s" fill="${color}" shape-rendering="crispEdges" opacity=".9"><rect x="${x}" y="${y}" width="${w}" height="16"/><rect x="${x + 16}" y="${y - 8}" width="${w - 40}" height="8"/><rect x="${x + 32}" y="${y - 16}" width="${Math.max(16, w - 80)}" height="8"/></g>`;
     }
     return s;
   }
@@ -56,8 +59,8 @@
     o += R(19, 24, 8, 24) + merlons(19, 24, 8);                   // Turm rechts
     o += R(11, 15, 8, 15) + merlons(11, 15, 8);                   // Bergfried
     o += R(13, 5, 4, 5, shade);                                   // Tor
-    o += R(6, 15, 2, 3, win) + R(22, 19, 2, 3, win) + R(14, 11, 2, 2, win);
-    o += R(23, 30, 1, 6, shade) + R(24, 30, 4, 3, '#c84a3a');     // Fahne
+    o += `<g class="flicker">${R(6, 15, 2, 3, win) + R(22, 19, 2, 3, win) + R(14, 11, 2, 2, win)}</g>`;
+    o += R(23, 30, 1, 6, shade) + `<g class="flag">${R(24, 30, 4, 3, '#c84a3a')}${R(28, 29, 1, 1, '#c84a3a')}</g>`;     // Fahne
     return o + '</g>';
   }
   function pines(seed, n, y0, y1, fill) {
@@ -80,7 +83,7 @@
         peaks(11, 280, 170, 6, '#7a82a8', '#e8ecf4') + castle(560, 250, 6, '#6a7090', '#545a78', '#ffe08a') +
         stepRidge(12, 290, 50, 48, '#5a7a5a') + pines(13, 14, 300, 340, '#3a5a3a') +
         `<g shape-rendering="crispEdges"><rect x="820" y="64" width="88" height="296" fill="#5a5470"/><rect x="808" y="56" width="112" height="16" fill="#4a4460"/>${[0, 1, 2, 3, 4, 5].map(i => `<rect x="${808 + i * 20}" y="40" width="12" height="16" fill="#4a4460"/>`).join('')}<rect x="852" y="110" width="24" height="32" fill="#c8a0ff"/><rect x="852" y="190" width="24" height="32" fill="#ffd888"/><rect x="848" y="300" width="32" height="60" fill="#2e2a3a"/></g>
-         <circle cx="864" cy="126" r="46" fill="#c8a0ff" opacity=".25"/>` + stepRidge(14, 345, 16, 40, '#3e5a3a'));
+         <circle class="pulse-glow" cx="864" cy="126" r="46" fill="#c8a0ff" opacity=".25"/>` + stepRidge(14, 345, 16, 40, '#3e5a3a'));
     },
     forge() {
       return wrap(sky('forge', '#6aa0d8', '#f0c890') + sun(200, 70, 32, '#fff0b0') + clouds(21, 4, '#ffffff', 70) +
@@ -88,8 +91,8 @@
         stepRidge(23, 260, 30, 64, '#7a9a5a') +
         house(60, 330, 90, 70, '#c8b090', '#8a3a2a') + house(200, 320, 70, 60, '#d8c0a0', '#6a4a8a') + house(980, 330, 100, 80, '#c8b090', '#8a3a2a') +
         `<g shape-rendering="crispEdges"><rect x="480" y="200" width="240" height="140" fill="#8a7058"/>${Array.from({ length: 4 }, (_, k) => `<rect x="${464 + k * 16}" y="${192 - k * 16}" width="${272 - k * 32}" height="16" fill="#5a3a2a"/>`).join('')}
-         <rect x="660" y="100" width="32" height="100" fill="#6a5a4a"/><rect x="540" y="260" width="80" height="80" fill="#ff9a3a"/><rect x="556" y="276" width="48" height="64" fill="#ffd060"/>
-         <rect x="664" y="72" width="24" height="24" fill="#c8c8c8" opacity=".7"/><rect x="680" y="40" width="32" height="32" fill="#d8d8d8" opacity=".55"/><rect x="704" y="8" width="40" height="32" fill="#e8e8e8" opacity=".4"/>
+         <rect x="660" y="100" width="32" height="100" fill="#6a5a4a"/><rect class="flicker fast" x="540" y="260" width="80" height="80" fill="#ff9a3a"/><rect class="flicker" x="556" y="276" width="48" height="64" fill="#ffd060"/>
+         ${[0, 1, 2, 3].map(i => `<rect class="smoke" style="animation-delay:-${i * 1.5}s" x="${664 + i * 4}" y="80" width="${24 + i * 4}" height="${24 + i * 4}" fill="#d8d8d8"/>`).join('')}
          <rect x="400" y="310" width="64" height="12" fill="#3a3a44"/><rect x="416" y="322" width="32" height="18" fill="#3a3a44"/></g>
          <circle cx="580" cy="300" r="110" fill="url(#glow-forge)" opacity=".35"/>` + `<rect y="340" width="1200" height="20" fill="#8a7a60" shape-rendering="crispEdges"/>`);
     },
@@ -113,8 +116,8 @@
     coast() {
       return wrap(sky('coast', '#4aa0e0', '#c8ecf8') + sun(900, 80, 36, '#fff8c8') + clouds(51, 5, '#ffffff', 80) +
         `<rect y="224" width="1200" height="136" fill="#2a8ac0" shape-rendering="crispEdges"/>` +
-        Array.from({ length: 30 }, (_, i) => `<rect x="${(i * 97) % 1200}" y="${232 + (i * 37) % 100}" width="${24 + (i % 3) * 16}" height="4" fill="#8ad0f0" shape-rendering="crispEdges"/>`).join('') +
-        `<g shape-rendering="crispEdges"><rect x="540" y="248" width="240" height="24" fill="#6a4026"/><rect x="560" y="272" width="200" height="16" fill="#5a3420"/><rect x="656" y="120" width="8" height="128" fill="#4a2a18"/>
+        Array.from({ length: 30 }, (_, i) => `<rect x="${(i * 97) % 1200}" y="${232 + (i * 37) % 100}" width="${24 + (i % 3) * 16}" height="4" fill="#8ad0f0" class="wave" style="animation-delay:-${(i % 5) * .7}s" shape-rendering="crispEdges"/>`).join('') +
+        `<g class="ship" shape-rendering="crispEdges"><rect x="540" y="248" width="240" height="24" fill="#6a4026"/><rect x="560" y="272" width="200" height="16" fill="#5a3420"/><rect x="656" y="120" width="8" height="128" fill="#4a2a18"/>
          <rect x="664" y="128" width="72" height="104" fill="#f4ecd8"/><rect x="592" y="144" width="64" height="88" fill="#e8dcc0"/><rect x="664" y="112" width="40" height="16" fill="#c83a2a"/></g>
          <path d="M0 360 L0 232 L64 232 L64 248 L160 248 L160 264 L280 264 L280 296 L360 296 L360 360Z" fill="#e8d098" shape-rendering="crispEdges"/>
          <g shape-rendering="crispEdges"><rect x="144" y="136" width="12" height="112" fill="#8a5a30"/>${[[-56, 0], [-40, -8], [16, -8], [32, 0], [-24, -16], [0, -16]].map(([dx, dy]) => `<rect x="${150 + dx}" y="${132 + dy}" width="${dx < 0 ? -dx : 40}" height="12" fill="#3a9a3a"/>`).join('')}<rect x="120" y="120" width="64" height="16" fill="#2a8a2a"/></g>
@@ -128,7 +131,7 @@
         peaks(62, 250, 90, 3, '#d8a070') + castle(520, 240, 3, '#9a8a7a', '#7a6a5a', '#ffe08a') +
         `<rect y="288" width="1200" height="72" fill="#d8a870" shape-rendering="crispEdges"/>` +
         [[360, '#8a6a4a'], [540, '#6a5a8a'], [720, '#8a4a3a']].map(([x, c]) => `<g shape-rendering="crispEdges">${Array.from({ length: 6 }, (_, k) => `<rect x="${x + 48 - k * 8 - 8}" y="${216 + k * 12}" width="${16 + k * 16}" height="12" fill="${c}"/>`).join('')}<rect x="${x + 40}" y="264" width="16" height="24" fill="#2a1a10"/></g>`).join('') +
-        `<g shape-rendering="crispEdges"><rect x="616" y="316" width="40" height="8" fill="#5a3a22"/><rect x="624" y="300" width="24" height="16" fill="#ff8a2a"/><rect x="632" y="288" width="8" height="12" fill="#ffd060"/></g>`);
+        `<g shape-rendering="crispEdges"><rect x="616" y="316" width="40" height="8" fill="#5a3a22"/><rect class="flicker fast" x="624" y="300" width="24" height="16" fill="#ff8a2a"/><rect class="flame" x="632" y="288" width="8" height="12" fill="#ffd060"/></g>`);
     },
     valley() {
       return wrap(sky('valley', '#7a8aa8', '#e8c8a0') + clouds(71, 6, '#e8e4e8', 90) +
@@ -330,5 +333,28 @@
     </svg>`;
   }
 
-  root.ART = { scene: k => (SCENES[k] || SCENES.title)(), sigil, hero, itemIcon, rune, worldMap };
+
+  /* ---------- Gegner im Pixel-Stil ---------- */
+  const ENEMIES = {
+    bat: { name: 'Riesenfledermaus', draw(r) { const c = '#5a4a6a', d = '#3a2e48'; r(8, 6, 6, 5, c); r(9, 5, 1, 1, c); r(12, 5, 1, 1, c); r(9, 7, 1, 1, '#ff4a4a'); r(12, 7, 1, 1, '#ff4a4a'); r(10, 10, 1, 1, '#fff'); r(11, 10, 1, 1, '#fff');
+      r(2, 6, 6, 2, d); r(1, 8, 3, 2, d); r(4, 8, 2, 1, d); r(14, 6, 6, 2, d); r(18, 8, 3, 2, d); r(16, 8, 2, 1, d); } },
+    slime: { name: 'Glutschleim', draw(r) { const c = '#e8742a', l = '#ffb04a'; r(6, 9, 10, 6, c); r(5, 11, 12, 4, c); r(8, 7, 6, 2, c); r(9, 6, 4, 1, c); r(8, 8, 2, 2, l); r(8, 11, 2, 2, '#2a1a10'); r(13, 11, 2, 2, '#2a1a10'); r(10, 14, 3, 1, '#8a2a10'); r(4, 15, 14, 1, 'rgba(0,0,0,.25)'); } },
+    rat: { name: 'Riesenratte', draw(r) { const c = '#8a7a70', d = '#5a4a44'; r(6, 9, 10, 5, c); r(14, 8, 4, 4, c); r(18, 10, 2, 2, c); r(15, 7, 2, 2, '#d89a9a'); r(16, 9, 1, 1, '#ff3a3a'); r(19, 11, 1, 1, '#2a1a1a'); r(7, 14, 2, 2, d); r(13, 14, 2, 2, d); r(2, 11, 4, 1, '#d89a9a'); r(0, 10, 2, 1, '#d89a9a'); r(6, 9, 10, 1, d); } },
+    wolf: { name: 'Grauwolf', draw(r) { const c = '#7a7a82', d = '#55555e', l = '#a8a8b0'; r(5, 8, 11, 5, c); r(15, 6, 5, 4, c); r(19, 8, 2, 2, c); r(15, 4, 1, 2, d); r(17, 4, 1, 2, d); r(17, 7, 1, 1, '#ffd24a'); r(20, 9, 1, 1, '#1a1a1a'); r(6, 13, 2, 3, d); r(9, 13, 2, 3, d); r(12, 13, 2, 3, d); r(14, 13, 2, 3, d); r(2, 7, 3, 2, c); r(1, 6, 2, 1, c); r(6, 12, 9, 1, l); } },
+    crab: { name: 'Riesenkrabbe', draw(r) { const c = '#d0442a', d = '#8a2a1a'; r(6, 8, 10, 5, c); r(7, 7, 8, 1, c); r(8, 5, 1, 2, d); r(13, 5, 1, 2, d); r(8, 4, 1, 1, '#1a1a1a'); r(13, 4, 1, 1, '#1a1a1a'); r(2, 5, 3, 3, c); r(1, 4, 2, 2, c); r(17, 5, 3, 3, c); r(19, 4, 2, 2, c); r(4, 8, 2, 1, d); r(16, 8, 2, 1, d);
+      [5, 8, 13, 16].forEach(x => r(x, 13, 1, 3, d)); } },
+    goblin: { name: 'Goblin', draw(r) { const c = '#6aa04a', d = '#4a7a30'; r(8, 2, 6, 5, c); r(6, 3, 2, 2, c); r(14, 3, 2, 2, c); r(9, 4, 1, 1, '#ffea4a'); r(12, 4, 1, 1, '#ffea4a'); r(10, 6, 2, 1, '#2a1a10'); r(8, 7, 6, 6, '#7a5a3a'); r(8, 12, 6, 1, '#4a3020'); r(6, 8, 2, 4, c); r(14, 8, 2, 4, c); r(9, 13, 2, 3, d); r(12, 13, 2, 3, d); r(16, 4, 2, 9, '#8a6a42'); r(15, 3, 4, 2, '#6a4a2a'); } },
+    skeleton: { name: 'Skelettkrieger', draw(r) { const c = '#e8e4d8', d = '#a8a498'; r(8, 1, 6, 5, c); r(9, 3, 1, 1, '#1a1a1a'); r(12, 3, 1, 1, '#1a1a1a'); r(10, 5, 2, 1, d); r(10, 6, 2, 1, c); for (let y = 7; y < 12; y += 2) r(8, y, 6, 1, c); r(10, 7, 2, 6, d); r(6, 7, 2, 1, c); r(6, 8, 1, 4, c); r(15, 7, 1, 5, c); r(9, 12, 4, 1, c); r(9, 13, 1, 3, c); r(12, 13, 1, 3, c);
+      r(17, 1, 1, 10, '#b8bcc4'); r(16, 10, 3, 1, '#6a4a2a'); r(3, 6, 3, 6, '#7a4a2a'); r(3, 6, 3, 1, '#b8bcc4'); } }
+  };
+  const SCENE_ENEMIES = { tower: ['bat', 'skeleton'], forge: ['slime', 'rat'], market: ['rat', 'goblin'], farm: ['wolf', 'goblin'], coast: ['crab', 'slime'], canyon: ['goblin', 'wolf'], valley: ['skeleton', 'wolf'], temple: ['skeleton'] };
+  function enemy(kind, size) {
+    const E = ENEMIES[kind] || ENEMIES.rat; const R = [];
+    E.draw((x, y, w, h, c) => R.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`));
+    return `<svg class="enemy pixel" viewBox="0 0 22 17" width="${size || 90}" shape-rendering="crispEdges" aria-label="${E.name}">${R.join('')}</svg>`;
+  }
+  function enemyFor(scene, n) { const l = SCENE_ENEMIES[scene] || ['rat']; return l[n % l.length]; }
+  function enemyName(kind) { return (ENEMIES[kind] || ENEMIES.rat).name; }
+
+  root.ART = { scene: k => (SCENES[k] || SCENES.title)(), sigil, hero, itemIcon, rune, worldMap, enemy, enemyFor, enemyName };
 })(typeof self !== 'undefined' ? self : this);

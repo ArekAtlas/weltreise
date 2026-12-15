@@ -384,6 +384,57 @@ input.blank.big { font-size: 2.2rem; width: 3.4em; }
 .toast.bad { border-color: #a8442e; }
 .toast.out { opacity: 0; transform: translateY(10px); }
 
+/* ---------- Animationen im Pixel-Stil ---------- */
+.scene .cloud { animation: cloudmove 120s linear infinite; }
+@keyframes cloudmove { from { transform: translateX(-1300px); } to { transform: translateX(1300px); } }
+.scene .bird { animation: birdfly 26s linear infinite; }
+@keyframes birdfly { from { transform: translate(-80px, 0); } 50% { transform: translate(600px, 24px); } to { transform: translate(1300px, 0); } }
+.scene .wing { transform-box: fill-box; transform-origin: center; animation: flap .4s steps(2) infinite; }
+@keyframes flap { 50% { transform: scaleY(-1); } }
+.scene .flag { transform-box: fill-box; transform-origin: left center; animation: flag 1s steps(2) infinite; }
+@keyframes flag { 50% { transform: scaleX(.75) skewY(10deg); } }
+.scene .flicker { animation: flicker 1.6s steps(3) infinite; }
+.scene .flicker.fast { animation-duration: .5s; }
+@keyframes flicker { 0%, 100% { opacity: 1; } 40% { opacity: .7; } 70% { opacity: .9; } }
+.scene .flame { transform-box: fill-box; transform-origin: bottom; animation: flame .45s steps(2) infinite; }
+@keyframes flame { 50% { transform: scaleY(1.5) translateX(2px); } }
+.scene .smoke { transform-box: fill-box; animation: smoke 6s linear infinite; }
+@keyframes smoke { from { transform: translate(0, 0); opacity: .7; } to { transform: translate(40px, -110px) scale(1.8); opacity: 0; } }
+.scene .wave { animation: wave 2.4s steps(3) infinite alternate; }
+@keyframes wave { to { transform: translateX(24px); } }
+.scene .ship { animation: ship 2.4s steps(2) infinite alternate; }
+@keyframes ship { to { transform: translateY(5px); } }
+.scene .pulse-glow { animation: glow 2.4s ease-in-out infinite; }
+@keyframes glow { 50% { opacity: .5; } }
+.scene-hero svg, .map-hero svg { animation: bob 1s steps(2) infinite; }
+@keyframes bob { 50% { transform: translateY(-3px); } }
+.scene-enemy { position: absolute; right: 7%; bottom: 8px; z-index: 1; display: flex; flex-direction: column; align-items: center; filter: drop-shadow(0 3px 0 rgba(0,0,0,.35)); }
+.scene-enemy svg { animation: bob .7s steps(2) infinite; }
+.scene-enemy.enter { animation: enemyIn .7s steps(7); }
+@keyframes enemyIn { from { transform: translateX(160px); opacity: 0; } to { transform: none; opacity: 1; } }
+.enemy-name { font-size: .7rem; color: #fff; background: rgba(40,20,10,.7); padding: 0 6px; border-radius: 3px; margin-top: 2px; }
+.scene-enemy.defeated { animation: defeat .6s steps(6) forwards; }
+@keyframes defeat { 0% { filter: brightness(4); } 30% { transform: translate(14px, -10px) rotate(12deg); } 100% { transform: translate(40px, 10px) rotate(40deg); opacity: 0; } }
+.scene-hero.block::after { content: ''; position: absolute; right: -10px; top: 10%; width: 22px; height: 70%; border: 4px solid #8ad0ff; border-left: 0; border-radius: 0 60% 60% 0; box-shadow: 4px 0 12px #8ad0ff; animation: burst .6s forwards; }
+.slash { position: absolute; width: 80px; height: 80px; z-index: 2; pointer-events: none; background: linear-gradient(135deg, transparent 44%, #fff 46%, #fff 52%, transparent 54%); animation: slash .4s steps(4) forwards; }
+@keyframes slash { from { transform: scale(.3) rotate(-20deg); opacity: 1; } to { transform: scale(1.3) rotate(10deg); opacity: 0; } }
+.px { position: absolute; width: 6px; height: 6px; z-index: 3; pointer-events: none; }
+body > .px { position: absolute; z-index: 70; }
+.bolt-fx { position: fixed; width: 16px; height: 16px; z-index: 70; pointer-events: none; }
+.coin-fx { position: fixed; width: 12px; height: 12px; z-index: 70; pointer-events: none; background: #f0c040; box-shadow: inset -3px -3px 0 #b8861a, inset 3px 3px 0 #fff0a0; }
+.hud-gold.bump { animation: bump .25s steps(2); }
+@keyframes bump { 50% { transform: scale(1.25); } }
+.map-wrap { position: relative; }
+.map-hero { position: absolute; z-index: 2; pointer-events: none; filter: drop-shadow(0 2px 0 rgba(0,0,0,.4)); }
+.rankup-sigil { animation: rise .9s cubic-bezier(.2,1.4,.4,1); }
+.rankup-sigil svg { margin: 0 auto; animation: hop 1.2s steps(4) infinite; }
+@keyframes hop { 0%, 100% { transform: translateY(0); } 25% { transform: translateY(-14px); } 50% { transform: translateY(-18px); } 75% { transform: translateY(-6px); } }
+.sparkles { position: absolute; inset: 0; pointer-events: none; }
+.sparkles i { position: absolute; width: 8px; height: 8px; background: #fff3b0; box-shadow: 0 0 8px #ffd060; animation: twinkle 1.5s steps(3) infinite; }
+@keyframes twinkle { 0%, 100% { transform: scale(0); } 50% { transform: scale(1) rotate(45deg); } }
+.task-card.solved { animation: solvedPop .4s steps(4); }
+@keyframes solvedPop { 50% { transform: scale(1.015); } }
+
 /* ---------- Bewegung reduzieren ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; }
@@ -405,6 +456,8 @@ input.blank.big { font-size: 2.2rem; width: 3.4em; }
   .scene-title { font-size: 1.2rem; }
   .scene-banner .scene-title, .scene-banner.tall .scene-title { padding-left: 84px; }
   .scene-hero svg { width: 60px; }
+  .scene-enemy svg { width: 64px; }
+  .scene-enemy { right: 4%; }
   .dialog-box { grid-template-columns: 1fr; text-align: center; }
   .dialog-text .words { font-size: 1.12rem; }
   .dialog-actions { justify-content: center; }
