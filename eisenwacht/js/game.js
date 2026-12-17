@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   const MG = window.MG, C = window.CONTENT, E = window.ENGINE, A = window.ART;
+  const AU = window.AUDIO || { unlock() {}, play() {}, stopMusic() {}, sfx() {}, speak(w, t, cb) { if (cb) cb(false); return false; }, hush() {}, set() {}, cfg: {}, hasVoice: false };
   const KEY = 'gothic-mathe-runen-v1';
   let S = null;
   let currentView = null;
@@ -61,6 +62,7 @@
   function view() { return $('#view'); }
   function show(html, viewName) {
     stopArena();
+    AU.hush();
     const v = view();
     v.innerHTML = '';
     if (viewName !== 'title') $('#backdrop').innerHTML = '';
@@ -91,6 +93,7 @@
 
   function showRankUp(idx, then) {
     const rk = C.RANKS[idx];
+    AU.sfx('levelup'); setTimeout(() => AU.speak(rk.line[0], rk.line[1]), 900);
     S.rankSeen = Math.max(S.rankSeen, idx); save();
     const [sp, line] = rk.line;
     modal(`<div class="rays"></div>
@@ -101,7 +104,23 @@
         <h2 class="rank-title">${esc(rk.name)}</h2>
         <div class="dialog-line">${portrait(sp, 64)}<div><b>${esc(sp)}</b><p>${esc(line)}</p></div></div>
         <button class="btn gold" data-close="ok">Weiter</button>
-      </div>`, { cls: 'rankup', onClose: () => { updateHud(); if (then) then(); } });
+      </div>`, { cls: 'rankup', onClose: () => { AU.hush(); updateHud(); if (then) then(); } });
+  }
+
+  /* ---------- Ton-Einstellungen ---------- */
+  function soundModal() {
+    const c = AU.cfg;
+    const row = (k, label, sub) => `<label class="toggle"><input type="checkbox" data-k="${k}" ${c[k] ? 'checked' : ''}><span class="sw"></span><span><b>${label}</b><small>${sub}</small></span></label>`;
+    const m = modal(`<h2>Ton</h2>
+      <div class="toggles">${row('music', 'Musik', 'Mittelalterliche Melodien')}${row('voice', 'Sprecher', AU.hasVoice ? 'Figuren und Erzähler sprechen die Texte' : 'Auf diesem Gerät nicht verfügbar')}${row('sfx', 'Geräusche', 'Schwerter, Münzen, Zauber')}</div>
+      <label class="vol">Lautstärke <input type="range" min="0" max="1" step="0.05" value="${c.vol}" id="snd-vol"></label>
+      <div class="row center"><button class="btn gold" data-close="ok">Fertig</button></div>`);
+    $$('[data-k]', m.box).forEach(i => i.addEventListener('change', () => { AU.unlock(); AU.set(i.dataset.k, i.checked); updateSoundIcon(); }));
+    $('#snd-vol', m.box).addEventListener('input', e => AU.set('vol', parseFloat(e.target.value)));
+  }
+  function updateSoundIcon() {
+    const b = $('#hud-sound'); if (!b) return;
+    const c = AU.cfg; b.classList.toggle('muted', !(c.music || c.voice || c.sfx));
   }
 
   /* ---------- Titelbildschirm ---------- */
@@ -118,21 +137,25 @@
           ${has ? '<button class="btn gold big" id="b-continue">Abenteuer fortsetzen</button>' : ''}
           <button class="btn ${has ? 'ghost' : 'gold big'}" id="b-new">${has ? 'Neues Spiel beginnen' : 'Neues Abenteuer beginnen'}</button>
           ${has ? '<button class="btn ghost small" id="b-intro">Intro ansehen</button>' : ''}
+          <button class="btn ghost small" id="b-sound">Ton-Einstellungen</button>
           <button class="btn ghost small" id="b-parents">Elternbereich</button>
         </div>
         <p class="fineprint">Dein Fortschritt wird automatisch in diesem Browser gespeichert.</p>
       </div></div>`, 'title');
     $('#backdrop').innerHTML = A.scene('title');
+    AU.play('title');
     const startNew = () => { S = E.newState(); save(); introScreen(() => { setChrome(true); updateHud(); openChapter(0); }); };
     if (has) $('#b-continue', n).onclick = () => { S = load(); setChrome(true); updateHud(); mapScreen(); };
     $('#b-new', n).onclick = () => has ? confirmModal('Neues Spiel?', 'Der bisherige Spielstand wird dabei gelöscht.', 'Ja, neu beginnen', startNew) : startNew();
     if ($('#b-intro', n)) $('#b-intro', n).onclick = () => { S = load(); introScreen(titleScreen); };
+    $('#b-sound', n).onclick = soundModal;
     $('#b-parents', n).onclick = () => { S = load() || E.newState(); setChrome(true); updateHud(); parentsScreen(); };
   }
 
   /* ---------- Karte ---------- */
   function mapScreen() {
     setChrome(true);
+    AU.play('town');
     const next = S.chapters.findIndex((c, i) => !c.done && i < S.unlocked);
     const n = show(`<div class="panel parchment map-panel">
         <div class="panel-head"><h2>Weltkarte</h2><p>${next >= 0 ? `Nächstes Ziel: <b>${esc(C.CHAPTERS[next].title)}</b>` : 'Alle Orte sind befreit. Du kannst jedes Kapitel wiederholen.'}</p></div>
@@ -158,7 +181,7 @@
     opts = opts || {};
     let k = 0;
     const n = show(`<div class="dialog-screen">
-      <div class="scene-banner tall">${A.scene(ch.scene)}<div class="scene-hero">${A.hero(S.equipped, 110, E.rankIndex(S))}</div><div class="scene-title"><span>${esc(ch.region)}</span>${esc(ch.title)}</div></div>
+      <div class="scene-banner tall cutscene">${A.scene(ch.scene)}<div class="scene-hero walk-in">${A.hero(S.equipped, 110, E.rankIndex(S))}</div><div class="scene-npc"></div><div class="scene-title"><span>${esc(ch.region)}</span>${esc(ch.title)}</div></div>
       <div class="dialog-box panel-dark">
         <div class="dialog-portrait"></div>
         <div class="dialog-text"><div class="speaker"></div><p class="words"></p></div>
@@ -170,10 +193,20 @@
       const pz = $('.dialog-portrait .portrait', n); if (pz) { pz.classList.add('talk'); }
       $('.speaker', n).textContent = sp === 'Du' ? 'Du' : sp;
       const w = $('.words', n); w.textContent = txt; w.classList.remove('fade'); void w.offsetWidth; w.classList.add('fade');
+      // Sprecher in der Szene hervorheben
+      const npcBox = $('.scene-npc', n), heroBox = $('.scene-hero', n);
+      if (sp !== 'Du' && SPEAKER_NPC[sp] && npcBox.dataset.who !== sp) {
+        npcBox.dataset.who = sp; npcBox.innerHTML = A.npc(SPEAKER_NPC[sp], 120);
+        npcBox.classList.remove('enter'); void npcBox.offsetWidth; npcBox.classList.add('enter');
+        if (sp === 'Morvak') AU.sfx('shadow');
+      }
+      npcBox.classList.toggle('speaking', sp !== 'Du'); heroBox.classList.toggle('speaking', sp === 'Du');
+      AU.speak(sp, txt);
       $('#d-next', n).textContent = k === lines.length - 1 ? (opts.lastLabel || 'Los geht\'s') : 'Weiter';
     };
-    $('#d-next', n).onclick = () => { if (k < lines.length - 1) { k++; render(); } else onDone(); };
-    $('#d-skip', n).onclick = onDone;
+    $('#d-next', n).onclick = () => { AU.sfx('page'); if (k < lines.length - 1) { k++; render(); } else { AU.hush(); onDone(); } };
+    $('#d-skip', n).onclick = () => { AU.hush(); onDone(); };
+    AU.play(ch.boss ? 'night' : 'town');
     render();
     setTimeout(() => $('#d-next', n).focus(), 30);
   }
@@ -194,6 +227,7 @@
       st.task = MG.generate(g, p, E.genCtx(S));
       save();
     }
+    AU.play(ch.boss ? 'boss' : 'town');
     const N = ch.plan.length;
     const pips = ch.plan.map((_, k) => `<span class="pip ${k < st.slot ? 'done' : (k === st.slot ? 'now' : '')}"></span>`).join('');
     const bossHp = ch.boss ? ch.bossHp - st.slot * ch.bossHit : 0;
@@ -211,7 +245,7 @@
       onSolved: (res) => {
         st.slot++; st.task = null; save(); updateHud();
         if (ch.boss) { magicBolt(n); setTimeout(() => bossHit(n, ch.bossHp - st.slot * ch.bossHit, ch.bossHp), 450); }
-        else heroAttack(n);
+        else { const en = $('.scene-enemy', n); if (en && res && res.xp === 100) en.dataset.crit = '1'; heroAttack(n); }
       },
       onNext: (res) => {
         const go = () => playChapter(i);
@@ -256,7 +290,7 @@
     const stage = $('.intro-stage', n), txt = $('#i-text', n);
     let k = 0, timer = null, typer = null;
     const alive = () => document.body.contains(stage);
-    const stop = () => { clearTimeout(timer); clearInterval(typer); };
+    const stop = () => { clearTimeout(timer); clearInterval(typer); AU.hush(); };
     const end = () => { stop(); if (alive()) onDone(); };
     const next = () => { if (!alive()) return stop(); if (k < STEPS.length - 1) { k++; go(); } else end(); };
     function go() {
@@ -266,9 +300,12 @@
       if (calm()) txt.textContent = full;
       else { txt.textContent = ''; typer = setInterval(() => { i += 2; txt.textContent = full.slice(0, i); if (i >= full.length) clearInterval(typer); }, 28); }
       $('#i-next', n).textContent = k === STEPS.length - 1 ? 'Abenteuer beginnen' : 'Weiter';
-      if (k < STEPS.length - 1) timer = setTimeout(next, 7000);
+      AU.play(['title', 'night', 'night', 'town', 'title'][k]);
+      if (k === 1) AU.sfx('shadow'); if (k === 2) AU.sfx('bolt'); if (k === 4) AU.sfx('victory');
+      const auto = () => { if (k < STEPS.length - 1) timer = setTimeout(next, 1400); };
+      if (!AU.speak('Erzähler', full, ok => { if (ok && alive()) auto(); })) { if (k < STEPS.length - 1) timer = setTimeout(next, 7000); }
     }
-    $('#i-next', n).onclick = next;
+    $('#i-next', n).onclick = () => { AU.sfx('page'); next(); };
     $('#i-skip', n).onclick = end;
     go();
     setTimeout(() => { const b = $('#i-next', n); if (b) b.focus(); }, 50);
@@ -276,6 +313,7 @@
 
   function comboBanner(streak) {
     if (calm()) return;
+    AU.sfx('combo');
     const b = el(`<div class="combo">Serie ×${streak}!</div>`);
     document.body.appendChild(b);
     document.body.classList.remove('shake-screen'); void document.body.offsetWidth; document.body.classList.add('shake-screen');
@@ -299,8 +337,11 @@
     if (!hero || !enemy) return;
     const hb = hero.getBoundingClientRect(), eb = enemy.getBoundingClientRect(), bb = banner.getBoundingClientRect();
     const dx = Math.max(40, eb.left - hb.right + 8);
+    AU.sfx('swing');
     const finish = () => {
+      AU.sfx('hit'); setTimeout(() => AU.sfx('enemyDie'), 120);
       enemy.classList.add('defeated');
+      const pop = el(`<i class="dmg" style="left:${eb.left - bb.left + eb.width / 2 - 60}px;top:${eb.top - bb.top - 10}px">${enemy.dataset.crit ? 'Volltreffer!' : 'Treffer!'}</i>`); banner.appendChild(pop); setTimeout(() => pop.remove(), 1100);
       const cx = eb.left - bb.left + eb.width / 2, cy = eb.top - bb.top + eb.height / 2;
       const slash = el(`<i class="slash" style="left:${cx - 40}px;top:${cy - 40}px"></i>`); banner.appendChild(slash); setTimeout(() => slash.remove(), 500);
       burst(banner, cx, cy, ['#ffffff', '#ffe08a', '#c8c8c8', '#ff9a5a'], 16, 70);
@@ -316,12 +357,14 @@
     const hero = $('.scene-hero', n), enemy = $('.scene-enemy', n);
     if (!hero || !enemy || calm()) return;
     enemy.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-60px)' }, { transform: 'translateX(0)' }], { duration: 500, easing: 'steps(5)' });
-    setTimeout(() => { hero.classList.remove('block'); void hero.offsetWidth; hero.classList.add('block'); }, 220);
+    AU.sfx('wrong');
+    setTimeout(() => { AU.sfx('block'); hero.classList.remove('block'); void hero.offsetWidth; hero.classList.add('block'); }, 220);
   }
   function magicBolt(n, reverse) {
     let a = $('.hero-side', n), b = $('.boss-side', n);
     if (!a || !b || calm()) return;
     if (reverse) [a, b] = [b, a];
+    AU.sfx(reverse ? 'shadow' : 'bolt');
     const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
     const color = reverse ? '#9a40e0' : C.RUNES[Math.floor(Math.random() * 5)].color;
     const bolt = el(`<i class="bolt-fx" style="left:${ra.left + ra.width / 2}px;top:${ra.top + ra.height / 2}px;background:${color};box-shadow:0 0 14px ${color}"></i>`);
@@ -339,7 +382,7 @@
       document.body.appendChild(c);
       const dx = t.left - parseFloat(c.style.left), dy = t.top - parseFloat(c.style.top);
       c.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${dx * .3}px,${dy * .3 - 60}px)` }, { transform: `translate(${dx}px,${dy}px)` }], { duration: 800 + i * 90, easing: 'steps(12)' }).onfinish = () => {
-        c.remove(); target.classList.remove('bump'); void target.offsetWidth; target.classList.add('bump');
+        c.remove(); if (i % 2 === 0) AU.sfx('coin'); target.classList.remove('bump'); void target.offsetWidth; target.classList.add('bump');
       };
     }
   }
@@ -370,7 +413,7 @@
     if (res.first) {
       items.push(`<li><span class="big-num">+${res.xp}</span> Erfahrungspunkte${ch.boss ? ' <small>(500 Kapitel + 1.000 Endgegner)</small>' : ''}</li>`);
       if (res.gold) items.push(`<li><span class="big-num">+${res.gold}</span> Gold</li>`);
-      if (res.rune != null) items.push(`<li class="rune-reward">${A.rune(res.rune, C.RUNES[res.rune].color, true, 64)}<span>Du hast den <b>${C.RUNES[res.rune].name}</b> gefunden! Noch ${5 - S.runes.filter(Boolean).length} Edelsteine fehlen.</span></li>`);
+      if (res.rune != null) items.push(`<li class="gem-cutscene"><div class="gem-rise" style="--gc:${C.RUNES[res.rune].color}"><div class="gem-rays"></div>${A.gem(res.rune, C.RUNES[res.rune].color, true, 96)}</div><div class="gem-crown">${A.crown(170, S.runes)}</div><span>Du hast den <b>${C.RUNES[res.rune].name}</b> gefunden! ${S.runes.filter(Boolean).length < 5 ? `Noch ${5 - S.runes.filter(Boolean).length} Edelsteine fehlen.` : 'Die Krone ist wieder vollständig!'}</span></li>`);
       if (res.item) items.push(`<li class="rune-reward">${A.itemIcon(res.item, 64)}<span><b>${E.item(res.item).name}</b> – sie ist bereits angelegt.</span></li>`);
       if (i + 1 < C.CHAPTERS.length) items.push(`<li>Neuer Ort freigeschaltet: <b>${esc(C.CHAPTERS[i + 1].title)}</b></li>`);
     } else items.push('<li>Kapitel erneut gemeistert! Die XP und das Gold für jede gelöste Aufgabe hast du schon bekommen. Den Kapitelbonus gibt es nur beim ersten Mal.</li>');
@@ -382,6 +425,8 @@
       <ul class="reward-list">${items.join('')}</ul>
       <div class="row center">${ch.boss ? '<button class="btn gold" id="b-cert">Abschlussurkunde ansehen</button>' : ''}<button class="btn ${ch.boss ? 'ghost' : 'gold'}" id="b-map">Zur Karte</button></div>
     </div>`, 'map');
+    if (res.rune != null && res.first) { AU.sfx('gem'); setTimeout(() => AU.sfx('chest'), 1400); } else AU.sfx('victory');
+    if (ch.boss) AU.play('title');
     const after = (f) => () => { if (res.rankUp != null) showRankUp(res.rankUp, f); else f(); };
     $('#b-map', n).onclick = after(mapScreen);
     if (ch.boss) $('#b-cert', n).onclick = after(certificateScreen);
@@ -581,7 +626,7 @@
       task.stageWrong++;
       save();
       showHint();
-      if (opts.onWrong) opts.onWrong();
+      if (opts.onWrong) opts.onWrong(); else AU.sfx('wrong');
       render();
       card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
       if (task.stageWrong >= 3) { const r = $('[data-act="retry"]', card); if (r) r.focus(); }
@@ -600,6 +645,7 @@
       if (opts.mode === 'boss') msg += `<div class="streak">Die Edelsteine leuchten auf – Morvak verliert 100 Lebenspunkte!</div>`;
       setFeedback('ok', msg);
       card.classList.add('solved');
+      if (task.style === 'chest') AU.sfx('chest');
       if (opts.onSolved) opts.onSolved(res);
       render();
       floatGain(`+${res.xp + (res.bonus || 0)} XP`, card);
@@ -965,6 +1011,10 @@
       ({ map: mapScreen, char: characterScreen, inv: inventoryScreen, quest: questScreen, shop: shopScreen, train: trainingScreen, parents: parentsScreen })[b.dataset.view]();
     }));
     $('#hud-home').addEventListener('click', () => { if (S) mapScreen(); });
+    $('#hud-sound').addEventListener('click', soundModal);
+    const unlock = () => AU.unlock();
+    document.addEventListener('pointerdown', unlock, true); document.addEventListener('keydown', unlock, true);
+    updateSoundIcon();
     titleScreen();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

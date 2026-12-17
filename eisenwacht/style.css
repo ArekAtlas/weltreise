@@ -499,6 +499,48 @@ body > .px { position: absolute; z-index: 70; }
 @keyframes combo { 0% { transform: translateX(-50%) scale(.2) rotate(-10deg); opacity: 0; } 20% { transform: translateX(-50%) scale(1.25) rotate(3deg); opacity: 1; } 35% { transform: translateX(-50%) scale(1); } 80% { opacity: 1; } 100% { transform: translateX(-50%) translateY(-40px); opacity: 0; } }
 body.shake-screen #view { animation: shake .35s steps(4); }
 
+/* ---------- Grafik & Zwischensequenzen ---------- */
+.scene .firefly { animation: firefly 4s ease-in-out infinite; }
+@keyframes firefly { 0%, 100% { opacity: 0; transform: translate(0, 0); } 30% { opacity: 1; } 50% { transform: translate(10px, -16px); } 70% { opacity: .8; } }
+.scene .tuft { transform-box: fill-box; transform-origin: bottom; animation: sway 2.2s steps(2) infinite; }
+@keyframes sway { 50% { transform: skewX(-12deg); } }
+.scene-banner::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 2;
+  background: radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(20,10,30,.35) 100%), repeating-linear-gradient(115deg, rgba(255,240,200,.07) 0 40px, transparent 40px 120px);
+  animation: rays 9s linear infinite; background-size: 100% 100%, 300px 100%; }
+@keyframes rays { to { background-position: 0 0, 300px 0; } }
+.scene-title { z-index: 3; }
+.scene-npc { position: absolute; right: 9%; bottom: 6px; z-index: 1; filter: drop-shadow(0 3px 0 rgba(0,0,0,.35)); transition: filter .3s, transform .3s; }
+.scene-npc.enter { animation: npcIn .8s steps(8); }
+@keyframes npcIn { from { transform: translateX(140px); opacity: 0; } to { transform: none; opacity: 1; } }
+.cutscene .scene-hero, .cutscene .scene-npc { filter: brightness(.75) drop-shadow(0 3px 0 rgba(0,0,0,.35)); }
+.cutscene .speaking { filter: brightness(1.08) drop-shadow(0 0 10px rgba(255,230,150,.75)); }
+.cutscene .speaking svg { animation: talkhop .45s steps(2) infinite; }
+@keyframes talkhop { 50% { transform: translateY(-4px); } }
+.walk-in { animation: walkIn 1.2s steps(10); }
+@keyframes walkIn { from { transform: translateX(-180px); } to { transform: none; } }
+.dmg { position: absolute; z-index: 4; width: 120px; text-align: center; font-family: 'Pixelify Sans', var(--font-head); font-weight: 600; font-size: 1.4rem; color: #fff6c0; text-shadow: 2px 2px 0 #6a2a10, -1px -1px 0 #6a2a10; pointer-events: none; animation: dmg 1.1s steps(10) forwards; }
+@keyframes dmg { 0% { transform: translateY(10px) scale(.5); opacity: 0; } 20% { transform: translateY(-10px) scale(1.3); opacity: 1; } 100% { transform: translateY(-44px) scale(1); opacity: 0; } }
+.combo, .float-gain, .timer, .hud-gold b { font-family: 'Pixelify Sans', var(--font-head); }
+.gem-cutscene { display: flex; flex-direction: column; align-items: center; gap: 6px; background: radial-gradient(ellipse at 50% 30%, rgba(255,255,255,.6), rgba(255,255,255,.2)) !important; }
+.gem-rise { position: relative; display: grid; place-items: center; height: 120px; animation: gemrise 1.6s steps(12); }
+.gem-rise svg { position: relative; filter: drop-shadow(0 0 16px var(--gc)); animation: bob 1.2s steps(2) infinite 1.6s; }
+.gem-rays { position: absolute; width: 220px; height: 220px; border-radius: 50%; background: repeating-conic-gradient(var(--gc) 0 8deg, transparent 8deg 22deg); opacity: .35; animation: spin 10s linear infinite; -webkit-mask: radial-gradient(circle, #000 15%, transparent 68%); mask: radial-gradient(circle, #000 15%, transparent 68%); }
+@keyframes gemrise { from { transform: translateY(60px) scale(.3); opacity: 0; } 60% { transform: translateY(-10px) scale(1.15); opacity: 1; } to { transform: none; } }
+.gem-crown { animation: fadein 1s 1.2s both; }
+.hud-sound { background: none; border: 1px solid transparent; color: var(--gold-2); border-radius: 6px; padding: 4px; min-width: 36px; min-height: 36px; display: grid; place-items: center; }
+.hud-sound:hover { border-color: var(--bronze); }
+.hud-sound .cross { display: none; } .hud-sound.muted .cross { display: inline; } .hud-sound.muted .waves { display: none; }
+.toggles { display: flex; flex-direction: column; gap: 10px; text-align: left; margin: 10px 0; }
+.toggle { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 8px; background: rgba(255,255,255,.06); cursor: pointer; }
+.toggle input { position: absolute; opacity: 0; }
+.toggle .sw { flex: none; width: 46px; height: 26px; border-radius: 13px; background: #5a4a3a; position: relative; transition: background .2s; }
+.toggle .sw::after { content: ''; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #f4e6c4; transition: left .2s; }
+.toggle input:checked + .sw { background: #c8963e; } .toggle input:checked + .sw::after { left: 23px; }
+.toggle input:focus-visible + .sw { outline: 3px solid var(--gold-2); outline-offset: 2px; }
+.toggle small { display: block; color: #b8a888; }
+.vol { display: flex; align-items: center; gap: 10px; justify-content: center; color: #e8d8b8; }
+.vol input { width: 60%; accent-color: #c8963e; }
+
 /* ---------- Bewegung reduzieren ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; }
@@ -523,6 +565,8 @@ body.shake-screen #view { animation: shake .35s steps(4); }
   .scene-banner:not(.tall) .scene-title span { display: none; }
   .scene-enemy svg { width: 64px; }
   .scene-enemy { right: 4%; }
+  .scene-npc svg { width: 80px; }
+  .scene-npc { right: 5%; }
   .intro-stage { height: 52vh; }
   .intro-villain svg { width: 110px; }
   .intro-hero svg { width: 80px; }

@@ -15,6 +15,7 @@ Der Spielstand wird automatisch im Browser gespeichert (Local Storage), eine Anm
 | `js/content.js` | Kapitel, Dialoge, Ränge, Gegenstände, Edelsteine, Trainingsthemen |
 | `js/engine.js` | Spiellogik ohne Oberfläche: XP, Gold, Serien, Ränge, Händler, adaptive Gewichtung, Statistik |
 | `js/art.js` | Alle Grafiken als eigene SVGs (Landschaften, Wappen, Held mit Ausrüstung, Karte) |
+| `js/audio.js` | Musik und Geräusche (live erzeugt mit Web Audio) und Sprecherstimmen (Sprachausgabe des Geräts) |
 | `js/game.js` | Oberfläche und Spielablauf |
 | `tests/` | Automatische Tests |
 

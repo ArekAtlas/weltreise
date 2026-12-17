@@ -13,11 +13,103 @@
     for (let i = 0; i < n; i++) s += `<circle cx="${(r() * 1200).toFixed(0)}" cy="${(r() * maxY).toFixed(0)}" r="${(r() * 1.3 + .3).toFixed(1)}" fill="#fff" opacity="${(r() * .6 + .2).toFixed(2)}"/>`;
     return s;
   }
+
+  /* ---------- Pixel-Renderer: Umriss + Licht/Schatten ----------
+   * items: {x,y,w,h,c,layer} Rechtecke oder {raw,layer} für halbtransparente Effekte.
+   * Die Rechtecke werden in ein Raster gezeichnet; daraus entstehen ein dunkler Umriss,
+   * helle Oberkanten und dunkle Unter-/Rechtskanten. */
+  function hex2rgb(h) { h = h.replace('#', ''); if (h.length === 3) h = h.split('').map(x => x + x).join(''); const n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+  function mix(hex, f) {
+    if (!/^#/.test(hex)) return hex;
+    const [r, g, b] = hex2rgb(hex), t = f > 0 ? 255 : 0, a = Math.abs(f);
+    const c = v => Math.round(v + (t - v) * a).toString(16).padStart(2, '0');
+    return '#' + c(r) + c(g) + c(b);
+  }
+  const OUTLINE = '#1c120c';
+  function rasterLayer(rects, shade) {
+    const grid = new Map(); const key = (x, y) => x + ',' + y;
+    for (const q of rects) for (let y = q.y; y < q.y + q.h; y++) for (let x = q.x; x < q.x + q.w; x++) grid.set(key(x, y), q.c);
+    const out = new Map();
+    for (const [k, c] of grid) {
+      const [x, y] = k.split(',').map(Number);
+      let col = c;
+      if (shade) {
+        if (!grid.has(key(x, y - 1))) col = mix(c, .22);
+        else if (!grid.has(key(x, y + 1)) || !grid.has(key(x + 1, y))) col = mix(c, -.22);
+        else if (!grid.has(key(x - 1, y))) col = mix(c, .1);
+      }
+      out.set(k, col);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nk = key(x + dx, y + dy); if (!grid.has(nk) && !out.has(nk)) out.set(nk, OUTLINE); }
+    }
+    for (const [k, c] of grid) if (out.get(k) === OUTLINE) out.set(k, c);
+    // Zeilenweise zu Rechtecken zusammenfassen
+    const rows = new Map();
+    for (const [k, c] of out) { const [x, y] = k.split(',').map(Number); if (!rows.has(y)) rows.set(y, []); rows.get(y).push([x, c]); }
+    let svg = '';
+    for (const [y, cells] of rows) {
+      cells.sort((a, b) => a[0] - b[0]);
+      let i = 0;
+      while (i < cells.length) {
+        let j = i; while (j + 1 < cells.length && cells[j + 1][0] === cells[j][0] + 1 && cells[j + 1][1] === cells[i][1]) j++;
+        svg += `<rect x="${cells[i][0]}" y="${y}" width="${j - i + 1}" height="1" fill="${cells[i][1]}"/>`;
+        i = j + 1;
+      }
+    }
+    return svg;
+  }
+  function pixelArt(items, opts) {
+    opts = opts || {};
+    const layers = {}; const order = [];
+    for (const it of items) { const L = it.layer || 'body'; if (!layers[L]) { layers[L] = { rects: [], raw: [] }; order.push(L); } if (it.raw) layers[L].raw.push(it.raw); else if (/^rgba|^transparent/.test(it.c)) layers[L].raw.push(`<rect x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" fill="${it.c}"/>`); else layers[L].rects.push(it); }
+    return order.map(L => {
+      const inner = layers[L].raw.join('') + rasterLayer(layers[L].rects, opts.shade !== false);
+      return L === 'body' ? inner : `<g class="${L}" style="transform-origin:${opts.origin || '18px 21px'}">${inner}</g>`;
+    }).join('');
+  }
+  function collector() {
+    const items = []; let layer = 'body';
+    return { items, r: (x, y, w, h, c) => items.push({ x, y, w, h, c, layer }), R: { push: s => items.push({ raw: s, layer }) }, setLayer: l => { layer = l; } };
+  }
+
   function sky(id, top, bottom) {
     return `<defs><linearGradient id="sky-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient>
       <radialGradient id="glow-${id}"><stop offset="0" stop-color="#ffcf6a" stop-opacity=".9"/><stop offset="1" stop-color="#ffcf6a" stop-opacity="0"/></radialGradient></defs>
-      <rect width="1200" height="360" fill="url(#sky-${id})"/>`;
+      ${skyBands(top, bottom)}`;
   }
+  // Himmel in Pixel-Streifen mit Raster-Übergängen (Retro-Look)
+  function skyBands(top, bottom) {
+    const a = hex2rgb(top), b = hex2rgb(bottom), N = 12, H = 300 / N; let o = '';
+    const col = t => '#' + a.map((v, i) => Math.round(v + (b[i] - v) * t).toString(16).padStart(2, '0')).join('');
+    for (let i = 0; i < N; i++) {
+      const c = col(i / (N - 1)); o += `<rect x="0" y="${i * H}" width="1200" height="${H + 1}" fill="${c}"/>`;
+      if (i < N - 1) { const c2 = col((i + 1) / (N - 1)); o += `<rect x="0" y="${(i + 1) * H - 6}" width="1200" height="6" fill="url(#dither-${c2.slice(1)})"/><pattern id="dither-${c2.slice(1)}" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="3" height="3" fill="${c2}"/><rect x="3" y="3" width="3" height="3" fill="${c2}"/></pattern>`; }
+    }
+    o += `<rect x="0" y="300" width="1200" height="60" fill="${bottom}"/>`;
+    return `<g shape-rendering="crispEdges">${o}</g>`;
+  }
+  // Glühwürmchen / Funken
+  function motes(seed, n, color, y0, y1) {
+    const r = seeded(seed); let o = '';
+    for (let i = 0; i < n; i++) o += `<rect class="firefly" style="animation-delay:-${(r() * 4).toFixed(1)}s;animation-duration:${(3 + r() * 3).toFixed(1)}s" x="${q(r() * 1200, 4)}" y="${q(y0 + r() * (y1 - y0), 4)}" width="4" height="4" fill="${color}"/>`;
+    return o;
+  }
+  // Grasbüschel im Vordergrund, die im Wind wippen
+  function grass(seed, color) {
+    const r = seeded(seed); let o = '<g shape-rendering="crispEdges">';
+    for (let i = 0; i < 26; i++) { const x = q(r() * 1200, 4), h = 8 + q(r() * 12, 4); o += `<g class="tuft" style="animation-delay:-${(r() * 2).toFixed(1)}s"><rect x="${x}" y="${360 - h}" width="4" height="${h}" fill="${color}"/><rect x="${x - 6}" y="${360 - h + 6}" width="4" height="${h - 6}" fill="${color}"/><rect x="${x + 6}" y="${360 - h + 4}" width="4" height="${h - 4}" fill="${color}"/></g>`; }
+    return o + '</g>';
+  }
+  const SCENE_EXTRA = {
+    tower: () => motes(101, 16, '#e0c8ff', 120, 330) + grass(111, '#2e4a2e'),
+    forge: () => motes(102, 14, '#ffb04a', 180, 330),
+    market: () => grass(113, '#5a7a3a'),
+    farm: () => grass(114, '#4a7a2a') + motes(104, 8, '#ffffff', 220, 320),
+    coast: () => motes(105, 10, '#ffffff', 230, 330),
+    canyon: () => motes(106, 14, '#ffb04a', 230, 330),
+    valley: () => motes(107, 22, '#ffe88a', 150, 340) + grass(117, '#3a4a2a'),
+    temple: () => motes(108, 26, '#e0b8ff', 120, 340) + grass(118, '#2a5a2a'),
+    title: () => motes(109, 18, '#fff0b0', 160, 340) + grass(119, '#22382a')
+  };
   function birds() {
     return [[60, 0, 22], [96, 7, 27], [40, 13, 31]].map(([y, d, dur]) => `<g class="bird" style="animation-delay:-${d}s;animation-duration:${dur}s"><g class="wing" fill="#3a3040" shape-rendering="crispEdges"><rect x="0" y="${y}" width="6" height="3"/><rect x="6" y="${y + 3}" width="6" height="3"/><rect x="12" y="${y}" width="6" height="3"/></g></g>`).join('');
   }
@@ -190,7 +282,7 @@
   const SKIN = '#e0a878', SKIN_D = '#c08458', HAIR = '#4a3020';
   const ROBES = ['mage', 'wizard', 'dress'];
   function heroRects(outfit, weapon, look) {
-    const R = []; const r = (x, y, w, h, c) => R.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`);
+    const P = collector(), r = P.r, R = P.R;
     const O = {
       rags: { body: '#8a7d68', dark: '#6a5e4c', sleeve: SKIN, pants: '#5e4e3a', boots: '#4a3a2a', belt: '#b89a62' },
       farmer: { body: '#7a8a4a', dark: '#5a6a34', sleeve: '#7a8a4a', pants: '#6a5232', boots: '#4a3220', belt: '#4a3220' },
@@ -279,7 +371,7 @@
     else { r(9, 2, 6, 2, HAIR); r(8, 3, 1, 4, HAIR); r(15, 3, 1, 4, HAIR); if (outfit === 'rags') r(10, 9, 4, 1, '#8a6a4a'); }
     }
     // Waffe in der rechten Hand (eigene Gruppe, damit sie beim Angriff schwingt)
-    R.push('<g class="weapon" style="transform-origin:18px 21px">');
+    P.setLayer('weapon');
     switch (weapon) {
       case 'hammer': r(18, 10, 1, 13, '#6a4626'); r(16, 6, 5, 4, '#6a6e78'); r(16, 6, 5, 1, '#9aa0aa'); break;
       case 'bow': r(20, 5, 1, 2, '#8a5a30'); r(21, 7, 1, 12, '#8a5a30'); r(20, 19, 1, 2, '#8a5a30'); r(19, 6, 1, 14, '#e8e0d0'); break;
@@ -290,8 +382,7 @@
       case 'erzschwert': R.push('<rect x="15" y="0" width="7" height="21" fill="#8ad0ff" opacity=".18"/>'); r(17, 2, 2, 17, '#5a9ae0'); r(18, 3, 1, 15, '#d4f0ff'); r(17, 1, 1, 1, '#5a9ae0'); r(15, 19, 6, 1, '#3a3e4a'); r(17, 20, 2, 3, '#22242a'); break;
     }
     if (!weapon && (outfit === 'mage' || outfit === 'wizard')) { const g = (look && look.staffGem) || '#8ad0ff'; r(19, 4, 1, 20, '#6a4626'); R.push(`<rect x="16" y="0" width="7" height="7" fill="${g}" opacity=".25"/>`); r(18, 2, 3, 3, g); r(19, 3, 1, 1, '#ffffff'); }
-    R.push('</g>');
-    return R.join('');
+    return pixelArt(P.items);
   }
 
   function headLook(r, R, L) {
@@ -323,7 +414,7 @@
   };
   function npc(kind, size, portrait) {
     const n = NPCS[kind]; if (!n) return '';
-    const vb = portrait ? '4 -5 16 16' : '0 -6 24 40';
+    const vb = portrait ? '4 -5 16 16' : '-1 -7 26 41';
     return `<svg class="npc pixel npc-${kind}" viewBox="${vb}" width="${size || 120}" shape-rendering="crispEdges" aria-hidden="true">${heroRects(n.outfit, n.weapon, n.look)}</svg>`;
   }
   // Edelstein der Sonnenkrone
@@ -334,17 +425,17 @@
   }
   function crown(size, gems) {
     const G = '#f0c040', D = '#b8861a', cols = ['#e8364a', '#3a7ae8', '#2ec46a', '#f0b42a', '#a85ae8'];
-    const R = []; const r = (x, y, w, h, c) => R.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`);
+    const P = collector(), r = P.r;
     r(1, 8, 20, 5, G); r(1, 12, 20, 1, D); [[1, 2], [5, 4], [10, 0], [15, 4], [19, 2]].forEach(([x, y]) => { r(x, y, 2, 8 - y, G); r(x, y - 1, 2, 1, '#fff0a0'); });
     r(3, 5, 2, 3, G); r(7, 4, 3, 4, G); r(12, 4, 3, 4, G); r(17, 5, 2, 3, G);
     [3, 7, 10, 13, 17].forEach((x, i) => { const on = !gems || gems[i]; r(x, 9, 2, 2, on ? cols[i] : '#5a4010'); if (on) r(x, 9, 1, 1, '#ffffff'); });
-    return `<svg class="crown pixel" viewBox="0 -1 22 14" width="${size || 120}" shape-rendering="crispEdges" aria-hidden="true">${R.join('')}</svg>`;
+    return `<svg class="crown pixel" viewBox="-1 -3 24 17" width="${size || 120}" shape-rendering="crispEdges" aria-hidden="true">${pixelArt(P.items)}</svg>`;
   }
   function hero(equipped, size, rank) {
     const armor = equipped && equipped.armor;
     const outfit = ITEM_OUTFIT[armor] || RANK_OUTFIT[rank || 0] || 'rags';
     const weapon = equipped && equipped.weapon;
-    return `<svg class="hero pixel" viewBox="0 -1 24 35" width="${size || 210}" shape-rendering="crispEdges" aria-label="Dein Held">${heroRects(outfit, weapon)}</svg>`;
+    return `<svg class="hero pixel" viewBox="-1 -2 26 36" width="${size || 210}" shape-rendering="crispEdges" aria-label="Dein Held">${heroRects(outfit, weapon)}</svg>`;
   }
 
   function itemIcon(id, size) {
@@ -423,12 +514,14 @@
   };
   const SCENE_ENEMIES = { tower: ['bat', 'skeleton'], forge: ['slime', 'rat'], market: ['rat', 'goblin'], farm: ['wolf', 'goblin'], coast: ['crab', 'slime'], canyon: ['goblin', 'wolf'], valley: ['skeleton', 'wolf'], temple: ['skeleton'] };
   function enemy(kind, size) {
-    const E = ENEMIES[kind] || ENEMIES.rat; const R = [];
-    E.draw((x, y, w, h, c) => R.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`));
-    return `<svg class="enemy pixel" viewBox="0 0 22 17" width="${size || 90}" shape-rendering="crispEdges" aria-label="${E.name}">${R.join('')}</svg>`;
+    const E = ENEMIES[kind] || ENEMIES.rat; const P = collector();
+    E.draw(P.r);
+    return `<svg class="enemy pixel" viewBox="-1 -1 24 19" width="${size || 90}" shape-rendering="crispEdges" aria-label="${E.name}">${pixelArt(P.items)}</svg>`;
   }
   function enemyFor(scene, n) { const l = SCENE_ENEMIES[scene] || ['rat']; return l[n % l.length]; }
   function enemyName(kind) { return (ENEMIES[kind] || ENEMIES.rat).name; }
 
-  root.ART = { scene: k => (SCENES[k] || SCENES.title)(), sigil, hero, itemIcon, rune: gem, worldMap, enemy, enemyFor, enemyName, npc, gem, crown };
+  const sceneCache = {};
+  function scene(k) { if (!SCENES[k]) k = 'title'; if (!sceneCache[k]) sceneCache[k] = SCENES[k]().replace(/<\/svg>$/, (SCENE_EXTRA[k] ? SCENE_EXTRA[k]() : '') + '</svg>'); return sceneCache[k]; }
+  root.ART = { scene, sigil, hero, itemIcon, rune: gem, worldMap, enemy, enemyFor, enemyName, npc, gem, crown };
 })(typeof self !== 'undefined' ? self : this);

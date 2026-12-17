@@ -9,6 +9,7 @@
 <meta name="theme-color" content="#120d09">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cinzel@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cinzel@5/800.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/pixelify-sans@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/alegreya-sans@5/400.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/alegreya-sans@5/700.css">
 <link rel="stylesheet" href="style.css">
@@ -28,6 +29,7 @@
     </div>
     <div class="hud-gold" title="Gold"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#e0b44a" stroke="#7a5a1a" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="none" stroke="#9a7428" stroke-width="1.5"/></svg><b id="hud-gold">0</b></div>
     <div id="hud-runes" class="hud-runes"></div>
+    <button id="hud-sound" class="hud-sound" aria-label="Ton-Einstellungen"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="waves" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="cross" d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   </header>
   <nav id="nav" class="chrome" aria-label="Menü">
     <button data-view="map"><svg viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Karte</span></button>
@@ -48,6 +50,7 @@
 <script src="js/content.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/art.js"></script>
+<script src="js/audio.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>
