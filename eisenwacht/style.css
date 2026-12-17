@@ -406,7 +406,7 @@ input.blank.big { font-size: 2.2rem; width: 3.4em; }
 @keyframes ship { to { transform: translateY(5px); } }
 .scene .pulse-glow { animation: glow 2.4s ease-in-out infinite; }
 @keyframes glow { 50% { opacity: .5; } }
-.scene-hero svg, .map-hero svg { animation: bob 1s steps(2) infinite; }
+.scene-hero svg, .map-hero svg, .scene-hero .hero-pic, .map-hero .hero-pic { animation: bob 1s steps(2) infinite; }
 @keyframes bob { 50% { transform: translateY(-3px); } }
 .scene-enemy { position: absolute; right: 7%; bottom: 8px; z-index: 1; display: flex; flex-direction: column; align-items: center; filter: drop-shadow(0 3px 0 rgba(0,0,0,.35)); }
 .scene-enemy svg { animation: bob .7s steps(2) infinite; }
@@ -514,7 +514,7 @@ body.shake-screen #view { animation: shake .35s steps(4); }
 @keyframes npcIn { from { transform: translateX(140px); opacity: 0; } to { transform: none; opacity: 1; } }
 .cutscene .scene-hero, .cutscene .scene-npc { filter: brightness(.75) drop-shadow(0 3px 0 rgba(0,0,0,.35)); }
 .cutscene .speaking { filter: brightness(1.08) drop-shadow(0 0 10px rgba(255,230,150,.75)); }
-.cutscene .speaking svg { animation: talkhop .45s steps(2) infinite; }
+.cutscene .speaking svg, .cutscene .speaking .hero-pic, .cutscene .speaking .npc-pic { animation: talkhop .45s steps(2) infinite; }
 @keyframes talkhop { 50% { transform: translateY(-4px); } }
 .walk-in { animation: walkIn 1.2s steps(10); }
 @keyframes walkIn { from { transform: translateX(-180px); } to { transform: none; } }
@@ -541,6 +541,30 @@ body.shake-screen #view { animation: shake .35s steps(4); }
 .vol { display: flex; align-items: center; gap: 10px; justify-content: center; color: #e8d8b8; }
 .vol input { width: 60%; accent-color: #c8963e; }
 
+/* ---------- Gemalte Figuren ---------- */
+.hero-pic { position: relative; display: inline-block; vertical-align: bottom; }
+.hero-pic .body { height: 100%; width: auto; display: block; }
+.hero-pic .weapon { position: absolute; left: 76%; top: 44%; height: 46%; transform-origin: 50% 8%; transform: rotate(-8deg); pointer-events: none; }
+.hero-pic.o-dragon .weapon { left: 80%; top: 42%; }
+.hero-pic .weapon.club { height: auto; width: 34%; top: 36%; }
+.hero-pic .weapon.club svg { width: 100%; height: auto; }
+.npc-pic { display: inline-block; }
+.npc-pic img { height: 100%; width: auto; display: block; }
+.portrait img.face { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; }
+.portrait.p-hero { background: radial-gradient(circle at 50% 35%, #d8c0a0, #6a4e34); place-items: center; }
+.item-pic { display: grid; place-items: center; overflow: hidden; }
+.item-pic img { width: auto; }
+.scene-npc .npc-morvak { -webkit-mask: linear-gradient(#000 80%, transparent); mask: linear-gradient(#000 80%, transparent); }
+.boss-sprite .npc-pic { height: 130px !important; }
+.char-figure .hero-pic { height: 380px !important; }
+.char-figure { background: radial-gradient(ellipse at 50% 30%, #6a5a48 0%, #2e241a 70%) !important; box-shadow: inset 0 0 40px rgba(0,0,0,.6), inset 0 0 0 3px #3a2a18 !important; }
+.char-figure::after { content: ''; position: absolute; left: 15%; right: 15%; bottom: 14px; height: 14px; border-radius: 50%; background: rgba(0,0,0,.45); filter: blur(4px); z-index: 0; }
+.char-figure { position: relative; } .char-figure > * { position: relative; z-index: 1; }
+.victory-hero .hero-pic { height: 300px !important; }
+.map-hero .hero-pic { filter: drop-shadow(0 2px 0 rgba(0,0,0,.5)); }
+.rankup-sigil .hero-pic { height: 190px !important; }
+.rankup-sigil .hero-pic { animation: hop 1.2s steps(4) infinite; }
+
 /* ---------- Bewegung reduzieren ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; }
@@ -562,6 +586,9 @@ body.shake-screen #view { animation: shake .35s steps(4); }
   .scene-title { font-size: 1.2rem; }
   .scene-banner .scene-title, .scene-banner.tall .scene-title { padding-left: 84px; }
   .scene-hero svg { width: 60px; }
+  .scene-hero .hero-pic { height: 92px !important; }
+  .scene-banner.tall .scene-hero .hero-pic { height: 140px !important; }
+  .scene-npc .npc-pic { height: 140px !important; }
   .scene-banner:not(.tall) .scene-title span { display: none; }
   .scene-enemy svg { width: 64px; }
   .scene-enemy { right: 4%; }

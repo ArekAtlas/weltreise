@@ -279,7 +279,7 @@
   // Aussehen je Rang, wenn keine Rüstung angelegt ist
   const RANK_OUTFIT = ['rags', 'farmer', 'apprentice', 'bandit', 'pirate', 'merc', 'mercHeavy', 'dragon'];
   const ITEM_OUTFIT = { leder: 'leather', piratenruestung: 'pirate', soeldnerruestung: 'mercHeavy', drachenruestung: 'dragon', paladinruestung: 'paladin', magierrobe: 'mage' };
-  const SKIN = '#e0a878', SKIN_D = '#c08458', HAIR = '#4a3020';
+  const SKIN = '#e0a878', SKIN_D = '#c08458', HAIR = '#c8a050';
   const ROBES = ['mage', 'wizard', 'dress'];
   function heroRects(outfit, weapon, look) {
     const P = collector(), r = P.r, R = P.R;
@@ -413,6 +413,7 @@
     morvak: { outfit: 'shadow', weapon: 'shadowblade', look: { hair: 'none', hat: 'horns', glow: '#e070ff', skin: '#9a96b0' } }
   };
   function npc(kind, size, portrait) {
+    if (kind === 'morvak') return `<span class="npc-pic npc-morvak${portrait ? ' portrait-img' : ''}" style="${portrait ? `width:${size}px` : `height:${Math.round((size || 120) * 1.5)}px`}"><img src="img/${portrait ? 'morvak_portrait' : 'morvak'}.png" alt="" draggable="false"></span>`;
     const n = NPCS[kind]; if (!n) return '';
     const vb = portrait ? '4 -5 16 16' : '-1 -7 26 41';
     return `<svg class="npc pixel npc-${kind}" viewBox="${vb}" width="${size || 120}" shape-rendering="crispEdges" aria-hidden="true">${heroRects(n.outfit, n.weapon, n.look)}</svg>`;
@@ -431,15 +432,31 @@
     [3, 7, 10, 13, 17].forEach((x, i) => { const on = !gems || gems[i]; r(x, 9, 2, 2, on ? cols[i] : '#5a4010'); if (on) r(x, 9, 1, 1, '#ffffff'); });
     return `<svg class="crown pixel" viewBox="-1 -3 24 17" width="${size || 120}" shape-rendering="crispEdges" aria-hidden="true">${pixelArt(P.items)}</svg>`;
   }
+  /* Gemalte Vorlagen (eigene Entwürfe): Held in vier Rüstungen, Schwerter, Zauberer */
+  const HERO_IMG = { rags: 'hero_base', farmer: 'hero_peasant', apprentice: 'hero_peasant', bandit: 'hero_leather', leather: 'hero_leather', pirate: 'hero_leather', merc: 'hero_merc', mercHeavy: 'hero_merc', dragon: 'hero_dragon' };
+  const SWORD_IMG = { rostschwert: 'old', kurzschwert: 'short', breitschwert: 'broad', langschwert: 'merc', kriegsschwert: 'war', erzschwert: 'dragon' };
+  function heldWeapon(weapon) {
+    if (SWORD_IMG[weapon]) return `<img class="weapon" src="img/sword_${SWORD_IMG[weapon]}.png" alt="" draggable="false">`;
+    if (weapon === 'ast') return `<span class="weapon club">${itemIcon('ast', 40)}</span>`;
+    return '';
+  }
   function hero(equipped, size, rank) {
     const armor = equipped && equipped.armor;
     const outfit = ITEM_OUTFIT[armor] || RANK_OUTFIT[rank || 0] || 'rags';
     const weapon = equipped && equipped.weapon;
+    size = size || 210;
+    if (HERO_IMG[outfit]) {
+      const h = Math.round(size * 1.38);
+      return `<span class="hero hero-pic o-${outfit}" style="height:${h}px" aria-label="Dein Held"><img class="body" src="img/${HERO_IMG[outfit]}.png" alt="" draggable="false">${heldWeapon(weapon)}</span>`;
+    }
     return `<svg class="hero pixel" viewBox="-1 -2 26 36" width="${size || 210}" shape-rendering="crispEdges" aria-label="Dein Held">${heroRects(outfit, weapon)}</svg>`;
   }
 
+  const ARMOR_IMG = { leder: 'hero_leather', soeldnerruestung: 'hero_merc', drachenruestung: 'hero_dragon' };
   function itemIcon(id, size) {
     const s = size || 56;
+    if (SWORD_IMG[id]) return `<span class="item-pic" style="width:${s}px;height:${s}px"><img src="img/sword_${SWORD_IMG[id]}.png" alt="" style="height:${s - 4}px;transform:rotate(35deg)"></span>`;
+    if (ARMOR_IMG[id]) return `<span class="item-pic" style="width:${s}px;height:${s}px"><img src="img/${ARMOR_IMG[id]}.png" alt="" style="height:${s * 1.5}px;margin-top:${s * .45}px"></span>`;
     const it = { ast: ['w', '#7a5530', '#5a3e22'], rostschwert: ['w', '#9a8a78', '#a0521e'], langschwert: ['w', '#d8dce4', '#c8963a'], erzschwert: ['w', '#6aa8e8', '#bfe4ff'], leder: ['a', '#6a4426', '#3a2414'], magierrobe: ['a', '#2a3a8a', '#e0b848'], paladinruestung: ['a', '#c8ccd6', '#e8c050'], piratenruestung: ['a', '#2a2a3a', '#8a1e1e'], soeldnerruestung: ['a', '#6a6e78', '#2e3036'], drachenruestung: ['a', '#6a2018', '#c8963a'] }[id];
     if (!it) return '';
     const body = it[0] === 'w'

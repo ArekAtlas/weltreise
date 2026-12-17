@@ -214,15 +214,18 @@
 
   const ITEMS = [
     { id: 'ast', name: 'Schwerer Ast', slot: 'weapon', price: 15, power: 5, rank: 0, desc: 'Ein knorriger Knüppel. Besser als nichts.' },
-    { id: 'rostschwert', name: 'Rostiges Schwert', slot: 'weapon', price: 40, power: 10, rank: 0, desc: 'Alt und schartig, aber es schneidet noch.' },
-    { id: 'leder', name: 'Lederrüstung', slot: 'armor', price: 70, power: 10, rank: 0, desc: 'Gehärtetes Leder mit Nieten.' },
-    { id: 'langschwert', name: 'Edles Langschwert', slot: 'weapon', price: 140, power: 20, rank: 2, desc: 'Fein geschmiedet, gut ausbalanciert.' },
+    { id: 'rostschwert', name: 'Altes Schwert', slot: 'weapon', price: 40, power: 10, rank: 0, desc: 'Alt und schartig, aber es schneidet noch.' },
+    { id: 'kurzschwert', name: 'Kurzschwert', slot: 'weapon', price: 70, power: 14, rank: 1, desc: 'Leicht und schnell – gut für den Anfang.' },
+    { id: 'leder', name: 'Lederrüstung', slot: 'armor', price: 70, power: 10, rank: 0, desc: 'Gehärtetes Leder mit Riemen und Nieten.' },
+    { id: 'breitschwert', name: 'Breitschwert', slot: 'weapon', price: 110, power: 18, rank: 2, desc: 'Eine breite, schwere Klinge mit fester Parierstange.' },
+    { id: 'langschwert', name: 'Söldnerschwert', slot: 'weapon', price: 150, power: 22, rank: 3, desc: 'Die Waffe erfahrener Söldner. Gut ausbalanciert.' },
     { id: 'piratenruestung', name: 'Piratenrüstung', slot: 'armor', price: 180, power: 20, rank: 4, desc: 'Ein Mantel aus festem Stoff mit roter Schärpe.' },
     { id: 'magierrobe', name: 'Magierrobe', slot: 'armor', price: 220, power: 25, rank: 3, desc: 'Eine weite blaue Robe mit goldenen Borten. Ohne Waffe trägst du einen Zauberstab.' },
-    { id: 'erzschwert', name: 'Sternenklinge', slot: 'weapon', price: 250, power: 35, rank: 5, desc: 'Aus Sternenstahl geschmiedet. Die Klinge schimmert blau.' },
-    { id: 'soeldnerruestung', name: 'Schwere Söldnerrüstung', slot: 'armor', price: 300, power: 35, rank: 5, desc: 'Stahlplatten über Kettenhemd.' },
+    { id: 'kriegsschwert', name: 'Kriegsschwert', slot: 'weapon', price: 220, power: 28, rank: 4, desc: 'Lang, schwer und gefürchtet auf jedem Schlachtfeld.' },
+    { id: 'soeldnerruestung', name: 'Söldnerrüstung', slot: 'armor', price: 300, power: 35, rank: 5, desc: 'Stahlschulterstücke, Lederwams und ein roter Schal.' },
+    { id: 'erzschwert', name: 'Drachenjägerschwert', slot: 'weapon', price: 320, power: 40, rank: 6, desc: 'Mit rotem Leder umwickelt, ein Drache ist in die Klinge geätzt.' },
     { id: 'paladinruestung', name: 'Paladinrüstung', slot: 'armor', price: 380, power: 45, rank: 6, desc: 'Glänzender Stahl mit weißem Wappenrock und blauem Umhang.' },
-    { id: 'drachenruestung', name: 'Schwere Drachenjägerrüstung', slot: 'armor', price: null, power: 60, rank: 7, desc: 'Nur wer den Schattenfürsten besiegt, darf sie tragen.', reward: true }
+    { id: 'drachenruestung', name: 'Drachenjägerrüstung', slot: 'armor', price: null, power: 60, rank: 7, desc: 'Schwere Platten, Pelzkragen und ein Wappenrock mit Drachen. Nur wer den Schattenfürsten besiegt, darf sie tragen.', reward: true }
   ];
 
   const TOPICS = {

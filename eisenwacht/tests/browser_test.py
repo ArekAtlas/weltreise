@@ -154,7 +154,7 @@ with sync_playwright() as p:
     page.screenshot(path=f'{OUT}/51_haendler.png', full_page=True)
     g0 = page.evaluate('window.__game.state.gold')
     page.click('[data-buy="erzschwert"]'); page.click('#overlay [data-close="equip"]')
-    check(page.evaluate('window.__game.state.gold') == g0 - 250 and page.evaluate('window.__game.state.equipped.weapon') == 'erzschwert', 'Erzschwert gekauft und ausgerüstet')
+    check(page.evaluate('window.__game.state.gold') == g0 - page.evaluate("CONTENT.ITEMS.find(i => i.id === 'erzschwert').price") and page.evaluate('window.__game.state.equipped.weapon') == 'erzschwert', 'Drachenjägerschwert gekauft und ausgerüstet')
     page.click('#nav [data-view="inv"]')
     page.click('[data-on="drachenruestung"]')
     page.click('#nav [data-view="char"]')

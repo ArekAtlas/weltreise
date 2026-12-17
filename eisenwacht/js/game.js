@@ -24,7 +24,7 @@
   const SPEAKER_NPC = { Elra: 'elra', Brandt: 'brandt', Mila: 'mila', Gerold: 'gerold', Rena: 'rena', Krell: 'krell', Finn: 'finn', Morvak: 'morvak' };
   // Rundes Porträt: Figur aus der Geschichte oder der eigene Held
   function portrait(sp, size) {
-    const inner = sp === 'Du' ? A.hero(S ? S.equipped : {}, size * .92, S ? E.rankIndex(S) : 0) : A.npc(SPEAKER_NPC[sp] || 'elra', size * .95, true);
+    const inner = sp === 'Du' ? '<img class="face" src="img/hero_portrait.png" alt="">' : (sp === 'Morvak' ? '<img class="face" src="img/morvak_portrait.png" alt="">' : A.npc(SPEAKER_NPC[sp] || 'elra', size * .95, true));
     return `<div class="portrait ${sp === 'Du' ? 'p-hero' : 'p-' + (SPEAKER_NPC[sp] || '')}" style="width:${size}px;height:${size}px">${inner}</div>`;
   }
 
@@ -830,7 +830,7 @@
       <ol class="quest-list">${C.CHAPTERS.map((ch, i) => {
         const st = S.chapters[i]; const open = i < S.unlocked;
         const status = st.done ? '<span class="q-done">Erfüllt</span>' : (open ? `<span class="q-open">Aktiv · ${st.slot} von ${ch.plan.length}</span>` : '<span class="q-locked">Verschlossen</span>');
-        const reward = ch.reward.rune != null ? `Belohnung: ${C.RUNES[ch.reward.rune].name}` : (ch.boss ? 'Belohnung: Schwere Drachenjägerrüstung' : `Belohnung: ${ch.reward.gold} Gold`);
+        const reward = ch.reward.rune != null ? `Belohnung: ${C.RUNES[ch.reward.rune].name}` : (ch.boss ? 'Belohnung: Drachenjägerrüstung' : `Belohnung: ${ch.reward.gold} Gold`);
         return `<li class="${st.done ? 'done' : (open ? 'open' : 'locked')}">${open ? portrait(ch.giver, 52) : '<div class="portrait locked" style="width:52px;height:52px"></div>'}<div><b>${esc(ch.title)}</b> <small>– ${esc(ch.giver)}</small><p>${open ? esc(ch.quest) : 'Noch unbekannt …'}</p><small>${esc(ch.topic)} · ${reward}</small></div>${status}${open ? `<button class="btn small ${st.done ? 'ghost' : 'gold'}" data-ch="${i}">${st.done ? 'Wiederholen' : 'Spielen'}</button>` : ''}</li>`;
       }).join('')}</ol>
       ${S.chapters[7].done ? '<div class="row center"><button class="btn gold" id="b-cert">Abschlussurkunde</button></div>' : ''}
